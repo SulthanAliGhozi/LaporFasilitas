@@ -1,0 +1,13 @@
+{
+  "name": "laporfasilitas-notification-service",
+  "version": "1.0.0",
+  "description": "Microservice consumer RabbitMQ untuk pengiriman email notifikasi tiket LaporFasilitas",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.5",
+    "dotenv": "^16.4.7"
+  }
+}

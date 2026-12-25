@@ -1,5 +1,7 @@
 /vendor/
 /node_modules/
+/notification-service/node_modules/
+/notification-service/.env
 /public/hot
 /public/js/filament
 /public/storage
