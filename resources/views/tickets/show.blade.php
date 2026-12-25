@@ -4,6 +4,7 @@
 
 @section('content')
     @php
+        $isTechnician = (session('api_user.role') ?? 'reporter') === 'technician';
         $statusLabels = [
             'open' => ['label' => 'Tiket Masuk', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
             'in_progress' => ['label' => 'Sedang Ditangani', 'class' => 'bg-sky-50 text-sky-700 border-sky-200'],
@@ -61,15 +62,66 @@
                         <dt class="text-xs text-slate-400">Batas Waktu SLA</dt>
                         <dd class="mt-0.5 font-medium text-slate-800 dark:text-slate-100">{{ $ticket['due_at_human'] ?? '-' }}</dd>
                     </div>
+                    @if (!empty($ticket['reporter']))
+                        <div>
+                            <dt class="text-xs text-slate-400">Pelapor</dt>
+                            <dd class="mt-0.5 font-medium text-slate-800 dark:text-slate-100">
+                                {{ $ticket['reporter']['name'] ?? '-' }}
+                                @if (!empty($ticket['reporter']['unit_name']))
+                                    <span class="block text-xs font-normal text-slate-500">{{ $ticket['reporter']['unit_name'] }}</span>
+                                @endif
+                            </dd>
+                        </div>
+                    @endif
                 </dl>
 
                 @if (!empty($ticket['photo_url']))
-                    <div class="mt-6 pt-5 border-t border-slate-100">
+                    <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-700">
                         <p class="text-xs font-semibold text-slate-500 mb-2">Foto Bukti Kerusakan</p>
-                        <img src="{{ $ticket['photo_url'] }}" alt="Foto kerusakan" class="rounded-2xl max-h-80 object-cover border border-slate-200">
+                        <img src="{{ $ticket['photo_url'] }}" alt="Foto kerusakan" class="rounded-2xl max-h-80 object-cover border border-slate-200 dark:border-slate-700">
                     </div>
                 @endif
             </div>
+
+            @if ($isTechnician && !in_array($ticket['status'] ?? '', ['rejected'], true))
+                <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/70 p-6">
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Laporan Penanganan Teknisi</h2>
+                    <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        Perbarui progres atau tandai selesai beserta foto bukti hasil perbaikan.
+                    </p>
+
+                    <form method="POST" action="{{ route('tickets.progress', $ticket['ticket_code']) }}" enctype="multipart/form-data" class="mt-4 space-y-4">
+                        @csrf
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Status Penanganan</label>
+                            <select name="status" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:border-[#b6252a] focus:outline-none">
+                                <option value="in_progress" @selected(old('status', $ticket['status'] ?? '') === 'in_progress')>Sedang Dikerjakan</option>
+                                <option value="resolved" @selected(old('status', $ticket['status'] ?? '') === 'resolved')>Selesai Diperbaiki</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Catatan Hasil Penanganan</label>
+                            <textarea name="note" rows="3" required placeholder="Contoh: Saluran pembuangan AC sudah dibersihkan dan unit diuji normal selama 15 menit." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:border-[#b6252a] focus:outline-none">{{ old('note') }}</textarea>
+                            @error('note')
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Foto Bukti Perbaikan (Opsional)</label>
+                            <input type="file" name="evidence" accept="image/jpeg,image/png,image/webp" class="block w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:rounded-xl file:border-0 file:bg-[#b6252a]/10 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-[#b6252a] hover:file:bg-[#b6252a]/20">
+                            @error('evidence')
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <button type="submit" class="w-full sm:w-auto rounded-xl bg-[#b6252a] hover:bg-[#991f23] text-white text-sm font-semibold px-5 py-2.5 transition">
+                            Simpan Laporan Penanganan
+                        </button>
+                    </form>
+                </div>
+            @endif
         </div>
 
         {{-- Timeline Progres --}}
@@ -93,6 +145,17 @@
                         <p class="text-sm text-slate-500">Belum ada catatan penanganan.</p>
                     @endforelse
                 </div>
+
+                @if (in_array($ticket['status'] ?? '', ['open', 'in_progress'], true) && ! $isTechnician)
+                    <form method="POST" action="{{ route('tickets.comment', $ticket['ticket_code']) }}" class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-700 space-y-2.5">
+                        @csrf
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Tambah Catatan / Tindak Lanjut</label>
+                        <textarea name="note" rows="2" required placeholder="Tambahkan info tambahan untuk petugas atau teknisi..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-[#b6252a] focus:outline-none"></textarea>
+                        <button type="submit" class="rounded-xl bg-slate-900 dark:bg-[#b6252a] hover:opacity-90 text-white text-xs font-semibold px-4 py-2 transition">
+                            Kirim Catatan
+                        </button>
+                    </form>
+                @endif
             </div>
         </div>
     </div>

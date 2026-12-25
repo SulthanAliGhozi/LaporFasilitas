@@ -3,16 +3,19 @@
 namespace App\Filament\Resources\Tickets\Tables;
 
 use App\Models\Notification;
+use App\Models\Technician;
 use App\Models\Ticket;
 use App\Models\TicketLog;
 use App\Services\BrevoEmailService;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification as FilamentNotification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
@@ -98,10 +101,10 @@ class TicketsTable
                         && $record->due_at?->isPast()
                     ) ? 'Lewat SLA' : null),
                 ImageColumn::make('photo_path')
-                    ->label('Foto')
+                    ->label('Foto Bukti')
                     ->disk('public')
-                    ->circular()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->square()
+                    ->placeholder('-'),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -128,172 +131,207 @@ class TicketsTable
                     ->relationship('location', 'room_name'),
             ])
             ->recordActions([
-                Action::make('tugaskan')
-                    ->label('Tugaskan')
-                    ->icon(Heroicon::OutlinedWrenchScrewdriver)
-                    ->color('info')
-                    ->visible(fn (Ticket $record): bool => $record->status === 'open')
-                    ->schema([
-                        TextInput::make('technician_name')
-                            ->label('Nama Teknisi / Petugas')
-                            ->required()
-                            ->maxLength(120),
-                        Textarea::make('note')
-                            ->label('Catatan Penugasan')
-                            ->required()
-                            ->default('Teknisi sedang menuju lokasi untuk pengecekan.'),
-                    ])
-                    ->action(function (Ticket $record, array $data): void {
-                        $oldStatus = $record->status;
-                        $record->update([
-                            'status' => 'in_progress',
-                            'technician_name' => $data['technician_name'],
-                        ]);
-
-                        TicketLog::create([
-                            'ticket_id' => $record->id,
-                            'user_id' => Auth::id(),
-                            'status_from' => $oldStatus,
-                            'status_to' => 'in_progress',
-                            'note' => "Ditugaskan ke {$data['technician_name']}. {$data['note']}",
-                        ]);
-
-                        Notification::create([
-                            'user_id' => $record->user_id,
-                            'ticket_id' => $record->id,
-                            'title' => "Tiket {$record->ticket_code} sedang ditangani",
-                            'message' => "{$data['technician_name']} ditugaskan untuk menangani laporan kamu.",
-                        ]);
-
-                        if ($record->user) {
-                            app(BrevoEmailService::class)->sendTicketNotification(
-                                toEmail: $record->user->email,
-                                toName: $record->user->name,
-                                ticketCode: $record->ticket_code,
-                                title: $record->title,
-                                statusLabel: 'Sedang Ditangani',
-                                note: "Ditugaskan ke {$data['technician_name']}. {$data['note']}",
-                            );
-                        }
-
-                        FilamentNotification::make()
-                            ->title('Teknisi berhasil ditugaskan')
-                            ->success()
-                            ->send();
-                    }),
-
-                Action::make('selesaikan')
-                    ->label('Selesaikan')
-                    ->icon(Heroicon::OutlinedCheckCircle)
-                    ->color('success')
-                    ->visible(fn (Ticket $record): bool => $record->status === 'in_progress')
-                    ->schema([
-                        Textarea::make('note')
-                            ->label('Catatan Penyelesaian')
-                            ->required()
-                            ->placeholder('Jelaskan perbaikan yang sudah dilakukan...'),
-                        FileUpload::make('evidence_path')
-                            ->label('Foto Bukti Perbaikan (Opsional)')
-                            ->image()
-                            ->disk('public')
-                            ->directory('ticket-evidences')
-                            ->maxSize(2048),
-                    ])
-                    ->action(function (Ticket $record, array $data): void {
-                        $oldStatus = $record->status;
-                        $record->update([
-                            'status' => 'resolved',
-                            'resolved_at' => now(),
-                        ]);
-
-                        TicketLog::create([
-                            'ticket_id' => $record->id,
-                            'user_id' => Auth::id(),
-                            'status_from' => $oldStatus,
-                            'status_to' => 'resolved',
-                            'note' => $data['note'],
-                            'evidence_path' => $data['evidence_path'] ?? null,
-                        ]);
-
-                        Notification::create([
-                            'user_id' => $record->user_id,
-                            'ticket_id' => $record->id,
-                            'title' => "Tiket {$record->ticket_code} selesai diperbaiki",
-                            'message' => $data['note'],
-                        ]);
-
-                        if ($record->user) {
-                            app(BrevoEmailService::class)->sendTicketNotification(
-                                toEmail: $record->user->email,
-                                toName: $record->user->name,
-                                ticketCode: $record->ticket_code,
-                                title: $record->title,
-                                statusLabel: 'Selesai Diperbaiki',
-                                note: $data['note'],
-                            );
-                        }
-
-                        FilamentNotification::make()
-                            ->title('Tiket ditandai selesai')
-                            ->success()
-                            ->send();
-                    }),
-
-                Action::make('tolak')
-                    ->label('Tolak')
-                    ->icon(Heroicon::OutlinedXCircle)
-                    ->color('danger')
-                    ->visible(fn (Ticket $record): bool => $record->status === 'open')
-                    ->schema([
-                        Textarea::make('note')
-                            ->label('Alasan Penolakan')
-                            ->required()
-                            ->placeholder('Misal: laporan duplikat atau lokasi tidak ditemukan.'),
-                    ])
-                    ->action(function (Ticket $record, array $data): void {
-                        $oldStatus = $record->status;
-                        $record->update([
-                            'status' => 'rejected',
-                        ]);
-
-                        TicketLog::create([
-                            'ticket_id' => $record->id,
-                            'user_id' => Auth::id(),
-                            'status_from' => $oldStatus,
-                            'status_to' => 'rejected',
-                            'note' => $data['note'],
-                        ]);
-
-                        Notification::create([
-                            'user_id' => $record->user_id,
-                            'ticket_id' => $record->id,
-                            'title' => "Tiket {$record->ticket_code} ditolak",
-                            'message' => $data['note'],
-                        ]);
-
-                        if ($record->user) {
-                            app(BrevoEmailService::class)->sendTicketNotification(
-                                toEmail: $record->user->email,
-                                toName: $record->user->name,
-                                ticketCode: $record->ticket_code,
-                                title: $record->title,
-                                statusLabel: 'Ditolak',
-                                note: $data['note'],
-                            );
-                        }
-
-                        FilamentNotification::make()
-                            ->title('Tiket ditolak')
-                            ->warning()
-                            ->send();
-                    }),
-
+                static::tugaskanAction(),
+                static::selesaikanAction(),
+                static::tolakAction(),
+                ViewAction::make(),
                 EditAction::make(),
+                DeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    public static function tugaskanAction(): Action
+    {
+        return Action::make('tugaskan')
+            ->label('Tugaskan')
+            ->icon(Heroicon::OutlinedWrenchScrewdriver)
+            ->color('info')
+            ->visible(fn (Ticket $record): bool => $record->status === 'open')
+            ->schema([
+                Select::make('technician_id')
+                    ->label('Pilih Petugas / Teknisi')
+                    ->options(fn (): array => Technician::where('is_active', true)
+                        ->whereNotNull('user_id')
+                        ->orderBy('name')
+                        ->get()
+                        ->mapWithKeys(fn (Technician $tech): array => [
+                            $tech->user_id => "{$tech->name} — {$tech->specialty}",
+                        ])
+                        ->all())
+                    ->searchable()
+                    ->required(),
+                Textarea::make('note')
+                    ->label('Catatan Penugasan')
+                    ->required()
+                    ->default('Teknisi sedang menuju lokasi untuk pengecekan.'),
+            ])
+            ->action(function (Ticket $record, array $data): void {
+                $oldStatus = $record->status;
+                $tech = Technician::where('user_id', $data['technician_id'])->first();
+                $techDisplay = $tech ? "{$tech->name} ({$tech->specialty})" : 'Teknisi';
+
+                $record->update([
+                    'status' => 'in_progress',
+                    'technician_id' => $data['technician_id'],
+                    'technician_name' => $techDisplay,
+                ]);
+
+                TicketLog::create([
+                    'ticket_id' => $record->id,
+                    'user_id' => Auth::id(),
+                    'status_from' => $oldStatus,
+                    'status_to' => 'in_progress',
+                    'note' => "Ditugaskan ke {$techDisplay}. {$data['note']}",
+                ]);
+
+                Notification::create([
+                    'user_id' => $record->user_id,
+                    'ticket_id' => $record->id,
+                    'title' => "Tiket {$record->ticket_code} sedang ditangani",
+                    'message' => "{$techDisplay} ditugaskan untuk menangani laporan kamu.",
+                ]);
+
+                if ($tech?->user_id) {
+                    Notification::create([
+                        'user_id' => $tech->user_id,
+                        'ticket_id' => $record->id,
+                        'title' => "Tugas baru: {$record->ticket_code}",
+                        'message' => "Kamu ditugaskan menangani \"{$record->title}\". {$data['note']}",
+                    ]);
+                }
+
+                if ($record->user) {
+                    app(BrevoEmailService::class)->sendTicketNotification(
+                        toEmail: $record->user->email,
+                        toName: $record->user->name,
+                        ticketCode: $record->ticket_code,
+                        title: $record->title,
+                        statusLabel: 'Sedang Ditangani',
+                        note: "Ditugaskan ke {$techDisplay}. {$data['note']}",
+                    );
+                }
+
+                FilamentNotification::make()
+                    ->title('Teknisi berhasil ditugaskan')
+                    ->success()
+                    ->send();
+            });
+    }
+
+    public static function selesaikanAction(): Action
+    {
+        return Action::make('selesaikan')
+            ->label('Selesaikan')
+            ->icon(Heroicon::OutlinedCheckCircle)
+            ->color('success')
+            ->visible(fn (Ticket $record): bool => $record->status === 'in_progress')
+            ->schema([
+                Textarea::make('note')
+                    ->label('Catatan Penyelesaian')
+                    ->required()
+                    ->placeholder('Jelaskan perbaikan yang sudah dilakukan...'),
+                FileUpload::make('evidence_path')
+                    ->label('Foto Bukti Perbaikan (Opsional)')
+                    ->image()
+                    ->disk('public')
+                    ->directory('ticket-evidences')
+                    ->maxSize(2048),
+            ])
+            ->action(function (Ticket $record, array $data): void {
+                $oldStatus = $record->status;
+                $record->update([
+                    'status' => 'resolved',
+                    'resolved_at' => now(),
+                ]);
+
+                TicketLog::create([
+                    'ticket_id' => $record->id,
+                    'user_id' => Auth::id(),
+                    'status_from' => $oldStatus,
+                    'status_to' => 'resolved',
+                    'note' => $data['note'],
+                    'evidence_path' => $data['evidence_path'] ?? null,
+                ]);
+
+                Notification::create([
+                    'user_id' => $record->user_id,
+                    'ticket_id' => $record->id,
+                    'title' => "Tiket {$record->ticket_code} selesai diperbaiki",
+                    'message' => $data['note'],
+                ]);
+
+                if ($record->user) {
+                    app(BrevoEmailService::class)->sendTicketNotification(
+                        toEmail: $record->user->email,
+                        toName: $record->user->name,
+                        ticketCode: $record->ticket_code,
+                        title: $record->title,
+                        statusLabel: 'Selesai Diperbaiki',
+                        note: $data['note'],
+                    );
+                }
+
+                FilamentNotification::make()
+                    ->title('Tiket ditandai selesai')
+                    ->success()
+                    ->send();
+            });
+    }
+
+    public static function tolakAction(): Action
+    {
+        return Action::make('tolak')
+            ->label('Tolak')
+            ->icon(Heroicon::OutlinedXCircle)
+            ->color('danger')
+            ->visible(fn (Ticket $record): bool => $record->status === 'open')
+            ->schema([
+                Textarea::make('note')
+                    ->label('Alasan Penolakan')
+                    ->required()
+                    ->placeholder('Misal: laporan duplikat atau lokasi tidak ditemukan.'),
+            ])
+            ->action(function (Ticket $record, array $data): void {
+                $oldStatus = $record->status;
+                $record->update([
+                    'status' => 'rejected',
+                ]);
+
+                TicketLog::create([
+                    'ticket_id' => $record->id,
+                    'user_id' => Auth::id(),
+                    'status_from' => $oldStatus,
+                    'status_to' => 'rejected',
+                    'note' => $data['note'],
+                ]);
+
+                Notification::create([
+                    'user_id' => $record->user_id,
+                    'ticket_id' => $record->id,
+                    'title' => "Tiket {$record->ticket_code} ditolak",
+                    'message' => $data['note'],
+                ]);
+
+                if ($record->user) {
+                    app(BrevoEmailService::class)->sendTicketNotification(
+                        toEmail: $record->user->email,
+                        toName: $record->user->name,
+                        ticketCode: $record->ticket_code,
+                        title: $record->title,
+                        statusLabel: 'Ditolak',
+                        note: $data['note'],
+                    );
+                }
+
+                FilamentNotification::make()
+                    ->title('Tiket ditolak')
+                    ->warning()
+                    ->send();
+            });
     }
 }

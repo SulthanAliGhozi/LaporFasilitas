@@ -132,6 +132,64 @@ class TicketController extends Controller
         ]);
     }
 
+    public function updateProgress(Request $request, string $ticketCode): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:in_progress,resolved'],
+            'note' => ['required', 'string', 'min:5'],
+            'evidence' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $response = $this->api->postWithFile(
+            "/api/tickets/{$ticketCode}/progress",
+            [
+                'status' => $validated['status'],
+                'note' => $validated['note'],
+            ],
+            'evidence',
+            $request->file('evidence')
+        );
+
+        if ($response->status() === 401) {
+            return $this->handleUnauthorized();
+        }
+
+        if ($response->failed()) {
+            $errors = $response->json('errors') ?? ['note' => [$response->json('message') ?? 'Gagal menyimpan laporan penanganan.']];
+
+            return back()->withInput($request->except('evidence'))->withErrors($errors);
+        }
+
+        return redirect()
+            ->route('tickets.show', $ticketCode)
+            ->with('status', $response->json('message') ?? 'Laporan penanganan berhasil disimpan.');
+    }
+
+    public function addComment(Request $request, string $ticketCode): RedirectResponse
+    {
+        $validated = $request->validate([
+            'note' => ['required', 'string', 'min:3', 'max:1000'],
+        ]);
+
+        $response = $this->api->post("/api/tickets/{$ticketCode}/comment", [
+            'note' => $validated['note'],
+        ]);
+
+        if ($response->status() === 401) {
+            return $this->handleUnauthorized();
+        }
+
+        if ($response->failed()) {
+            $errors = $response->json('errors') ?? ['note' => [$response->json('message') ?? 'Gagal menambahkan catatan.']];
+
+            return back()->withInput()->withErrors($errors);
+        }
+
+        return redirect()
+            ->route('tickets.show', $ticketCode)
+            ->with('status', 'Catatan tindak lanjut berhasil dikirim.');
+    }
+
     protected function handleUnauthorized(): never
     {
         session()->forget(['api_token', 'api_user']);
