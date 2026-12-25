@@ -86,13 +86,13 @@
                                 @endphp
                                 <tr class="lf-divider" style="border-bottom-width: 1px; border-bottom-style: solid; font-size: 0.875rem;">
                                     <td style="padding: 0.875rem 1rem 0.875rem 0; white-space: nowrap;">
-                                        <a href="{{ \App\Filament\Resources\Tickets\TicketResource::getUrl('edit', ['record' => $ticket]) }}"
+                                        <a href="{{ \App\Filament\Resources\Tickets\TicketResource::getUrl('view', ['record' => $ticket]) }}"
                                            style="font-weight: 600; color: #d9484e; text-decoration: none;">
                                             {{ $ticket->ticket_code }}
                                         </a>
                                     </td>
                                     <td style="padding: 0.875rem 1rem 0.875rem 0;">
-                                        <a href="{{ \App\Filament\Resources\Tickets\TicketResource::getUrl('edit', ['record' => $ticket]) }}"
+                                        <a href="{{ \App\Filament\Resources\Tickets\TicketResource::getUrl('view', ['record' => $ticket]) }}"
                                            class="lf-text"
                                            style="font-weight: 500; text-decoration: none; display: block;">
                                             {{ \Illuminate\Support\Str::limit($ticket->title, 42) }}

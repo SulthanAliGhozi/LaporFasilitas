@@ -16,6 +16,7 @@
 <body class="min-h-screen bg-[#f4f5f7] dark:bg-[#121214] text-slate-800 dark:text-zinc-100 antialiased transition-colors">
     @php
         $user = session('api_user', []);
+        $isTechnician = ($user['role'] ?? 'reporter') === 'technician';
         $initials = collect(explode(' ', $user['name'] ?? 'U'))
             ->filter()
             ->take(2)
@@ -23,85 +24,96 @@
             ->implode('');
     @endphp
 
-    <div class="min-h-screen p-2 sm:p-4 max-w-[1440px] mx-auto flex items-stretch">
-        <div class="w-full rounded-3xl bg-gradient-to-b from-[#b6252a] to-[#8f1a1e] dark:from-[#9e1c21] dark:to-[#6f1216] p-2.5 sm:p-3 flex flex-col lg:flex-row shadow-xl">
-            {{-- Sidebar Kiri Tel-U Maroon --}}
-            <aside class="w-full lg:w-60 shrink-0 text-white py-3 pl-2 pr-2 lg:pr-0 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center gap-3 px-2">
-                        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-bold text-sm tracking-tight">
-                            LF
-                        </div>
-                        <div>
-                            <p class="font-bold text-base leading-tight">LaporFasilitas</p>
-                            <p class="text-[11px] text-white/75">Helpdesk Kampus</p>
-                        </div>
+    <div class="min-h-screen flex flex-col lg:flex-row p-2 sm:p-4 gap-4 max-w-[1440px] mx-auto">
+        {{-- Sidebar Kiri Tel-U Maroon --}}
+        <aside class="lf-sidebar-shell w-full lg:w-64 shrink-0 rounded-3xl text-white p-5 flex flex-col justify-between shadow-xl">
+            <div class="relative z-10">
+                <div class="flex items-center gap-3 px-1">
+                    <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center font-bold text-sm tracking-tight shadow-inner">
+                        LF
                     </div>
+                    <div>
+                        <p class="font-bold text-base leading-tight tracking-tight">LaporFasilitas</p>
+                        <p class="text-[11px] text-white/75">Helpdesk Kampus</p>
+                    </div>
+                </div>
 
-                    {{-- CTA Utama ala Referensi UI --}}
-                    <div class="mt-6 pr-2 lg:pr-4">
+                {{-- CTA Utama --}}
+                <div class="mt-6">
+                    @if ($isTechnician)
+                        <a
+                            href="{{ route('tickets.index', ['status' => 'in_progress']) }}"
+                            class="flex items-center justify-center gap-2 w-full rounded-2xl bg-white text-[#b6252a] hover:bg-slate-50 font-semibold py-2.5 px-4 text-sm leading-none shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63" />
+                            </svg>
+                            <span>Tugas Aktif</span>
+                        </a>
+                    @else
                         <a
                             href="{{ route('tickets.create') }}"
-                            class="flex items-center justify-center gap-2 w-full rounded-full bg-white text-[#b6252a] hover:bg-slate-50 font-semibold py-2.5 px-4 text-sm shadow-sm transition"
+                            class="flex items-center justify-center gap-2 w-full rounded-2xl bg-white text-[#b6252a] hover:bg-slate-50 font-semibold py-2.5 px-4 text-sm leading-none shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200"
                         >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                             </svg>
-                            Buat Laporan
+                            <span>Buat Laporan</span>
                         </a>
-                    </div>
-
-                    {{-- Menu Navigasi --}}
-                    <nav class="mt-6 space-y-1.5 text-sm">
-                        <a
-                            href="{{ route('dashboard') }}"
-                            class="flex items-center gap-3 px-4 py-2.5 transition {{ request()->routeIs('dashboard') ? 'lf-nav-active rounded-xl bg-white dark:bg-[#1a1a1d] text-[#b6252a] dark:text-white font-semibold' : 'mr-2 lg:mr-4 rounded-xl text-white/85 hover:bg-black/15 hover:text-white' }}"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
-                            </svg>
-                            Dashboard
-                        </a>
-
-                        <a
-                            href="{{ route('tickets.index') }}"
-                            class="flex items-center gap-3 px-4 py-2.5 transition {{ request()->routeIs('tickets.index', 'tickets.show') ? 'lf-nav-active rounded-xl bg-white dark:bg-[#1a1a1d] text-[#b6252a] dark:text-white font-semibold' : 'mr-2 lg:mr-4 rounded-xl text-white/85 hover:bg-black/15 hover:text-white' }}"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
-                            </svg>
-                            Tiket Saya
-                        </a>
-
-                        <a
-                            href="{{ route('profile.edit') }}"
-                            class="flex items-center gap-3 px-4 py-2.5 transition {{ request()->routeIs('profile.*') ? 'lf-nav-active rounded-xl bg-white dark:bg-[#1a1a1d] text-[#b6252a] dark:text-white font-semibold' : 'mr-2 lg:mr-4 rounded-xl text-white/85 hover:bg-black/15 hover:text-white' }}"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                            </svg>
-                            Profil Saya
-                        </a>
-                    </nav>
+                    @endif
                 </div>
 
-                {{-- Kartu Support 24/7 di Kiri Bawah ala Referensi Gambar 1 --}}
-                <div class="mt-8 mr-2 lg:mr-4 rounded-2xl bg-white/12 p-4 border border-white/15">
-                    <p class="text-xs font-semibold text-white">Bantuan AI 24/7</p>
-                    <p class="mt-1 text-[11px] text-white/80 leading-relaxed">
-                        Cek status tiket atau tanya langkah penanganan awal sebelum melapor.
-                    </p>
+                {{-- Menu Navigasi --}}
+                <nav class="mt-6 space-y-1.5 text-sm">
+                    <a
+                        href="{{ route('dashboard') }}"
+                        class="lf-nav-item flex items-center gap-3 px-4 py-2.5 rounded-2xl {{ request()->routeIs('dashboard') ? 'lf-nav-active font-semibold' : 'text-white/85 hover:bg-white/15 hover:text-white hover:translate-x-1' }}"
+                    >
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+                        </svg>
+                        Dashboard
+                    </a>
+
                     <a
                         href="{{ route('tickets.index') }}"
-                        class="mt-3 inline-flex items-center justify-center w-full rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold py-2 transition"
+                        class="lf-nav-item flex items-center gap-3 px-4 py-2.5 rounded-2xl {{ request()->routeIs('tickets.index', 'tickets.show') ? 'lf-nav-active font-semibold' : 'text-white/85 hover:bg-white/15 hover:text-white hover:translate-x-1' }}"
                     >
-                        Pantau Tiket
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
+                        </svg>
+                        {{ $isTechnician ? 'Tugas Perbaikan' : 'Tiket Saya' }}
                     </a>
-                </div>
-            </aside>
 
-            {{-- Konten Utama Putih / Warm Charcoal Rounded --}}
-            <div class="flex-1 bg-white dark:bg-[#1a1a1d] rounded-2xl sm:rounded-3xl shadow-sm flex flex-col overflow-hidden transition-colors">
+                    <a
+                        href="{{ route('profile.edit') }}"
+                        class="lf-nav-item flex items-center gap-3 px-4 py-2.5 rounded-2xl {{ request()->routeIs('profile.*') ? 'lf-nav-active font-semibold' : 'text-white/85 hover:bg-white/15 hover:text-white hover:translate-x-1' }}"
+                    >
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                        </svg>
+                        Profil Saya
+                    </a>
+                </nav>
+            </div>
+
+            {{-- Kartu Support 24/7 di Kiri Bawah --}}
+            <div class="relative z-10 mt-8 rounded-2xl bg-white/10 backdrop-blur-md p-4 border border-white/20 shadow-inner">
+                <p class="text-xs font-semibold text-white">Bantuan AI 24/7</p>
+                <p class="mt-1 text-[11px] text-white/80 leading-relaxed">
+                    Cek status tiket atau tanya langkah penanganan awal sebelum melapor.
+                </p>
+                <a
+                    href="{{ route('tickets.index') }}"
+                    class="mt-3 flex items-center justify-center w-full rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold leading-none py-2.5 px-3 transition"
+                >
+                    Pantau Tiket
+                </a>
+            </div>
+        </aside>
+
+        {{-- Konten Utama Putih / Warm Charcoal Rounded (Terpisah) --}}
+        <div class="flex-1 bg-white dark:bg-[#1a1a1d] rounded-3xl shadow-sm border border-slate-200/70 dark:border-[#2a2a30] flex flex-col overflow-hidden transition-colors">
             {{-- Topbar --}}
             <header class="px-6 py-4 border-b border-slate-100 dark:border-[#27272c] flex flex-wrap items-center justify-between gap-4">
                 <form method="GET" action="{{ route('tickets.index') }}" class="relative w-full sm:w-80">
@@ -210,8 +222,8 @@
                 </div>
             </header>
 
-            {{-- Isi Halaman --}}
-            <main class="flex-1 p-6 sm:p-8 bg-[#fcfcfd] dark:bg-[#1a1a1d] transition-colors">
+            {{-- Isi Halaman (SPA Container) --}}
+            <main id="lf-spa-content" class="flex-1 p-6 sm:p-8 bg-[#fcfcfd] dark:bg-[#1a1a1d] transition-colors">
                 @if (session('status'))
                     <div class="mb-5 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
                         {{ session('status') }}
@@ -226,9 +238,10 @@
 
                 @yield('content')
             </main>
-            </div>
         </div>
     </div>
+
+    <div id="lf-spa-bar" style="position: fixed; top: 0; left: 0; height: 3px; width: 0; background: #ed1e28; z-index: 9999; transition: width 0.25s ease, opacity 0.2s ease; opacity: 0;"></div>
 
     <script>
         function toggleLfTheme() {
@@ -250,6 +263,98 @@
                 menu.classList.add('hidden');
             }
         });
+
+        // SPA Navigation untuk Portal Pelapor
+        (function () {
+            const bar = document.getElementById('lf-spa-bar');
+
+            function updateActiveSidebar(targetUrl) {
+                const path = new URL(targetUrl, window.location.origin).pathname;
+                document.querySelectorAll('aside nav a').forEach(function (link) {
+                    const hrefPath = new URL(link.href, window.location.origin).pathname;
+                    const isActive = (hrefPath === path) || (hrefPath === '/tickets' && path.startsWith('/tickets') && path !== '/tickets/create');
+                    const activeClasses = ['lf-nav-active', 'font-semibold'];
+                    const inactiveClasses = ['text-white/85', 'hover:bg-white/15', 'hover:text-white', 'hover:translate-x-1'];
+
+                    if (isActive) {
+                        link.classList.remove(...inactiveClasses);
+                        link.classList.add(...activeClasses);
+                    } else {
+                        link.classList.remove(...activeClasses);
+                        link.classList.add(...inactiveClasses);
+                    }
+                });
+            }
+
+            async function navigateSpa(url, pushState = true) {
+                if (bar) {
+                    bar.style.opacity = '1';
+                    bar.style.width = '45%';
+                }
+                try {
+                    const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                    if (res.redirected && res.url.includes('/login')) {
+                        window.location.href = res.url;
+                        return;
+                    }
+                    const html = await res.text();
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    const nextMain = doc.getElementById('lf-spa-content');
+                    const currentMain = document.getElementById('lf-spa-content');
+
+                    if (!nextMain || !currentMain) {
+                        window.location.href = url;
+                        return;
+                    }
+
+                    currentMain.style.opacity = '0';
+                    currentMain.style.transform = 'translateY(6px)';
+                    currentMain.innerHTML = nextMain.innerHTML;
+                    requestAnimationFrame(function () {
+                        currentMain.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+                        currentMain.style.opacity = '1';
+                        currentMain.style.transform = 'translateY(0)';
+                    });
+                    document.title = doc.title;
+                    if (pushState) {
+                        window.history.pushState({}, '', res.url || url);
+                    }
+                    updateActiveSidebar(res.url || url);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } catch (err) {
+                    window.location.href = url;
+                } finally {
+                    if (bar) {
+                        bar.style.width = '100%';
+                        setTimeout(function () {
+                            bar.style.opacity = '0';
+                            bar.style.width = '0';
+                        }, 200);
+                    }
+                }
+            }
+
+            document.addEventListener('click', function (e) {
+                const link = e.target.closest('a');
+                if (!link) return;
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                if (link.target === '_blank' || link.hasAttribute('download')) return;
+
+                const href = link.getAttribute('href');
+                if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+
+                const targetUrl = new URL(link.href, window.location.origin);
+                if (targetUrl.origin !== window.location.origin) return;
+                if (targetUrl.pathname.startsWith('/admin') || targetUrl.pathname.startsWith('/notifications/') && targetUrl.pathname.includes('/open')) return;
+
+                e.preventDefault();
+                navigateSpa(targetUrl.href, true);
+            });
+
+            window.addEventListener('popstate', function () {
+                navigateSpa(window.location.href, false);
+            });
+        })();
     </script>
 </body>
 </html>

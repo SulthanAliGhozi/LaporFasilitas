@@ -1,5 +1,5 @@
 <script>
-    (function () {
+    function applyAdminTheme() {
         const theme = localStorage.getItem('lf_theme') || 'light';
         localStorage.setItem('theme', theme);
         if (theme === 'dark') {
@@ -7,7 +7,10 @@
         } else {
             document.documentElement.classList.remove('dark');
         }
-    })();
+    }
+
+    applyAdminTheme();
+    document.addEventListener('livewire:navigated', applyAdminTheme);
 
     function toggleAdminTheme() {
         const isDark = document.documentElement.classList.toggle('dark');
@@ -55,10 +58,26 @@
         animation: lfAdminFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Sidebar Maroon Tel-U */
+    /* Sidebar Maroon Tel-U dengan kedalaman cahaya lembut */
     .fi-sidebar {
-        background: transparent !important;
+        background: linear-gradient(165deg, #c2282e 0%, #9b1b20 55%, #731115 100%) !important;
         border-right: none !important;
+    }
+
+    html.dark .fi-sidebar {
+        background: linear-gradient(165deg, #a61e23 0%, #7d1418 55%, #580b0e 100%) !important;
+    }
+
+    .fi-sidebar::before {
+        content: '';
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 180px;
+        height: 180px;
+        border-radius: 9999px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
+        pointer-events: none;
     }
 
     .fi-sidebar-header {
@@ -66,7 +85,9 @@
     }
 
     .fi-sidebar-nav {
-        padding: 1rem 0 0.75rem 0.75rem !important;
+        padding: 1rem 1rem 0.75rem !important;
+        position: relative;
+        z-index: 10;
     }
 
     .fi-sidebar-group-label,
@@ -88,17 +109,18 @@
 
     .fi-sidebar-item-btn,
     .fi-sidebar-item-button {
-        border-radius: 0.75rem !important;
+        display: flex !important;
+        align-items: center !important;
+        border-radius: 1rem !important;
         padding: 0.625rem 1rem !important;
         gap: 0.75rem !important;
-        margin-right: 1rem !important;
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
     }
 
     .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-btn:hover,
     .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-button:hover {
-        background-color: rgba(0, 0, 0, 0.18) !important;
-        transform: translateX(3px) !important;
+        background-color: rgba(255, 255, 255, 0.15) !important;
+        transform: translateX(4px) !important;
     }
 
     .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-btn:hover .fi-sidebar-item-label,
@@ -108,42 +130,28 @@
         color: #ffffff !important;
     }
 
-    /* Connected Inverted-Curve Active Tab (ala SentinelSoftware) */
-    @media (min-width: 1024px) {
-        .fi-sidebar-item.fi-active .fi-sidebar-item-btn,
-        .fi-sidebar-item.fi-active .fi-sidebar-item-button {
-            position: relative !important;
-            background-color: var(--lf-admin-canvas) !important;
-            border-radius: 9999px 0 0 9999px !important;
-            margin-right: 0 !important;
-            padding-right: 1.5rem !important;
-            box-shadow: none !important;
-            overflow: visible !important;
-        }
+    /* Elevated Pill Active State + Indikator Titik Merah */
+    .fi-sidebar-item.fi-active .fi-sidebar-item-btn,
+    .fi-sidebar-item.fi-active .fi-sidebar-item-button {
+        position: relative !important;
+        background-color: #ffffff !important;
+        border-radius: 1rem !important;
+        box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.28) !important;
+    }
 
-        .fi-sidebar-item.fi-active .fi-sidebar-item-btn::before,
-        .fi-sidebar-item.fi-active .fi-sidebar-item-button::before {
-            content: '';
-            position: absolute;
-            right: 0;
-            top: -18px;
-            width: 18px;
-            height: 18px;
-            background: radial-gradient(circle at 0 0, transparent 18px, var(--lf-admin-canvas) 18.5px);
-            pointer-events: none;
-        }
+    html.dark .fi-sidebar-item.fi-active .fi-sidebar-item-btn,
+    html.dark .fi-sidebar-item.fi-active .fi-sidebar-item-button {
+        background-color: #1a1a1d !important;
+    }
 
-        .fi-sidebar-item.fi-active .fi-sidebar-item-btn::after,
-        .fi-sidebar-item.fi-active .fi-sidebar-item-button::after {
-            content: '';
-            position: absolute;
-            right: 0;
-            bottom: -18px;
-            width: 18px;
-            height: 18px;
-            background: radial-gradient(circle at 0 100%, transparent 18px, var(--lf-admin-canvas) 18.5px);
-            pointer-events: none;
-        }
+    .fi-sidebar-item.fi-active .fi-sidebar-item-btn::after,
+    .fi-sidebar-item.fi-active .fi-sidebar-item-button::after {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 9999px;
+        background-color: #ed1e28;
+        margin-left: auto;
     }
 
     .fi-sidebar-item.fi-active .fi-sidebar-item-label,
@@ -159,26 +167,23 @@
 
     @media (min-width: 1024px) {
         .fi-body {
-            max-width: 1410px !important;
-            margin: 1rem auto !important;
-            padding: 0.75rem !important;
-            border-radius: 1.5rem !important;
-            background: linear-gradient(180deg, #b6252a 0%, #8f1a1e 100%) !important;
-            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.14) !important;
+            max-width: 1440px !important;
+            margin: 0 auto !important;
+            padding: 1rem !important;
+            background: transparent !important;
+            box-shadow: none !important;
             position: relative !important;
-            min-height: calc(100vh - 2rem) !important;
-        }
-
-        html.dark .fi-body {
-            background: linear-gradient(180deg, #9e1c21 0%, #6f1216 100%) !important;
         }
 
         .fi-sidebar {
             position: fixed !important;
-            top: 1.75rem !important;
-            left: max(1.75rem, calc((100vw - 1410px) / 2 + 0.75rem)) !important;
-            width: 15.25rem !important;
-            height: calc(100vh - 3.5rem) !important;
+            top: 1rem !important;
+            left: max(1rem, calc((100vw - 1440px) / 2 + 1rem)) !important;
+            width: 16rem !important;
+            height: calc(100vh - 2rem) !important;
+            border-radius: 1.5rem !important;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.16) !important;
+            overflow: hidden !important;
             z-index: 40 !important;
             display: flex !important;
             flex-direction: column !important;
@@ -186,8 +191,8 @@
         }
 
         .fi-topbar-ctn {
-            margin-left: 15.25rem !important;
-            width: calc(100% - 15.25rem) !important;
+            margin-left: 17rem !important;
+            width: calc(100% - 17rem) !important;
             box-sizing: border-box !important;
             border-radius: 1.5rem 1.5rem 0 0 !important;
             box-shadow: none !important;
@@ -205,11 +210,11 @@
         }
 
         .fi-layout {
-            margin-left: 15.25rem !important;
-            width: calc(100% - 15.25rem) !important;
+            margin-left: 17rem !important;
+            width: calc(100% - 17rem) !important;
             box-sizing: border-box !important;
             padding: 0 !important;
-            min-height: calc(100vh - 7.5rem) !important;
+            min-height: calc(100vh - 6.5rem) !important;
         }
 
         .fi-main-ctn {
