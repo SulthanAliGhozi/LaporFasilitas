@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\UploadedFile;
@@ -24,38 +25,56 @@ class BackendApiService
         return $request;
     }
 
+    protected function send(callable $callback): Response
+    {
+        try {
+            /** @var Response $response */
+            $response = $callback();
+        } catch (ConnectionException $e) {
+            abort(502, 'Layanan backend sedang tidak aktif atau tidak dapat dihubungi.');
+        }
+
+        if ($response->serverError()) {
+            abort(502, 'Layanan backend mengalami gangguan (HTTP ' . $response->status() . ').');
+        }
+
+        return $response;
+    }
+
     public function get(string $uri, array $query = [], ?string $token = null): Response
     {
-        return $this->client($token)->get($uri, $query);
+        return $this->send(fn () => $this->client($token)->get($uri, $query));
     }
 
     public function post(string $uri, array $data = [], ?string $token = null): Response
     {
-        return $this->client($token)->post($uri, $data);
+        return $this->send(fn () => $this->client($token)->post($uri, $data));
     }
 
     public function put(string $uri, array $data = [], ?string $token = null): Response
     {
-        return $this->client($token)->put($uri, $data);
+        return $this->send(fn () => $this->client($token)->put($uri, $data));
     }
 
     public function patch(string $uri, array $data = [], ?string $token = null): Response
     {
-        return $this->client($token)->patch($uri, $data);
+        return $this->send(fn () => $this->client($token)->patch($uri, $data));
     }
 
     public function postWithFile(string $uri, array $data, string $fileField, ?UploadedFile $file, ?string $token = null): Response
     {
-        $request = $this->client($token);
+        return $this->send(function () use ($uri, $data, $fileField, $file, $token) {
+            $request = $this->client($token);
 
-        if ($file) {
-            $request = $request->attach(
-                $fileField,
-                file_get_contents($file->getRealPath()),
-                $file->getClientOriginalName()
-            );
-        }
+            if ($file) {
+                $request = $request->attach(
+                    $fileField,
+                    file_get_contents($file->getRealPath()),
+                    $file->getClientOriginalName()
+                );
+            }
 
-        return $request->post($uri, $data);
+            return $request->post($uri, $data);
+        });
     }
 }
