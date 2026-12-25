@@ -39,4 +39,10 @@ return [
         'url' => env('BACKEND_API_URL', 'http://127.0.0.1:8001'),
     ],
 
+    'brevo' => [
+        'api_key' => env('BREVO_API_KEY'),
+        'sender_email' => env('BREVO_SENDER_EMAIL', 'noreply@laporfasilitas.test'),
+        'sender_name' => env('BREVO_SENDER_NAME', 'LaporFasilitas'),
+    ],
+
 ];
