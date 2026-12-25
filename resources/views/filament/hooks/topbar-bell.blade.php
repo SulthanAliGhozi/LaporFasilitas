@@ -61,7 +61,7 @@
 
             <div style="max-height: 20rem; overflow-y: auto;">
                 @forelse ($openTickets as $item)
-                    <a href="{{ \App\Filament\Resources\Tickets\TicketResource::getUrl('edit', ['record' => $item]) }}"
+                    <a href="{{ \App\Filament\Resources\Tickets\TicketResource::getUrl('view', ['record' => $item]) }}"
                        class="lf-divider"
                        style="display: block; padding: 0.75rem 1rem; border-bottom-width: 1px; border-bottom-style: solid; text-decoration: none; transition: background 0.15s;"
                        onmouseover="this.style.background='rgba(182,37,42,0.08)'" onmouseout="this.style.background='transparent'">

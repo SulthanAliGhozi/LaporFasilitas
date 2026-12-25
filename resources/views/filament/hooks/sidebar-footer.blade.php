@@ -1,11 +1,11 @@
-<div style="padding: 0.75rem;">
-    <div style="border-radius: 1rem; background: rgba(255, 255, 255, 0.12); padding: 1rem; border: 1px solid rgba(255, 255, 255, 0.16); color: #ffffff;">
+<div style="padding: 0.75rem 1rem 1rem;">
+    <div style="border-radius: 1rem; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); padding: 1rem; border: 1px solid rgba(255, 255, 255, 0.2); color: #ffffff;">
         <p style="margin: 0; font-size: 0.75rem; font-weight: 600;">SLA &amp; Tiket Masuk</p>
         <p style="margin: 0.3rem 0 0; font-size: 0.7rem; color: rgba(255, 255, 255, 0.82); line-height: 1.4;">
             Pantau laporan lewat batas SLA dan tugaskan teknisi lebih cepat.
         </p>
         <a href="{{ \App\Filament\Resources\Tickets\TicketResource::getUrl('index') }}?activeTab=overdue"
-           style="margin-top: 0.75rem; display: flex; align-items: center; justify-content: center; width: 100%; border-radius: 0.75rem; background: rgba(255, 255, 255, 0.2); color: #ffffff; font-size: 0.75rem; font-weight: 600; padding: 0.5rem; text-decoration: none;">
+           style="margin-top: 0.75rem; display: flex; align-items: center; justify-content: center; width: 100%; border-radius: 0.75rem; background: rgba(255, 255, 255, 0.2); color: #ffffff; font-size: 0.75rem; font-weight: 600; line-height: 1; padding: 0.6rem 0.75rem; text-decoration: none; box-sizing: border-box;">
             Cek Tiket Overdue
         </a>
     </div>
