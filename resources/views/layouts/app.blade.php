@@ -13,7 +13,7 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#f4f5f7] dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors">
+<body class="min-h-screen bg-[#f4f5f7] dark:bg-[#121214] text-slate-800 dark:text-zinc-100 antialiased transition-colors">
     @php
         $user = session('api_user', []);
         $initials = collect(explode(' ', $user['name'] ?? 'U'))
@@ -25,7 +25,7 @@
 
     <div class="min-h-screen flex flex-col lg:flex-row p-2 sm:p-4 gap-4 max-w-[1440px] mx-auto">
         {{-- Sidebar Kiri Tel-U Maroon --}}
-        <aside class="w-full lg:w-64 shrink-0 rounded-3xl bg-gradient-to-b from-[#b6252a] to-[#8f1a1e] text-white p-5 flex flex-col justify-between shadow-lg">
+        <aside class="w-full lg:w-64 shrink-0 rounded-3xl bg-gradient-to-b from-[#b6252a] to-[#8f1a1e] dark:from-[#9e1c21] dark:to-[#6f1216] text-white p-5 flex flex-col justify-between shadow-lg">
             <div>
                 <div class="flex items-center gap-3 px-1">
                     <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-bold text-sm tracking-tight">
@@ -97,10 +97,10 @@
             </div>
         </aside>
 
-        {{-- Konten Utama Putih / Dark Slate Rounded --}}
-        <div class="flex-1 bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/70 dark:border-slate-800 flex flex-col overflow-hidden transition-colors">
+        {{-- Konten Utama Putih / Warm Charcoal Rounded --}}
+        <div class="flex-1 bg-white dark:bg-[#1a1a1d] rounded-3xl shadow-sm border border-slate-200/70 dark:border-[#2a2a30] flex flex-col overflow-hidden transition-colors">
             {{-- Topbar --}}
-            <header class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+            <header class="px-6 py-4 border-b border-slate-100 dark:border-[#27272c] flex flex-wrap items-center justify-between gap-4">
                 <form method="GET" action="{{ route('tickets.index') }}" class="relative w-full sm:w-80">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
@@ -110,7 +110,7 @@
                         name="search"
                         value="{{ request('search') }}"
                         placeholder="Cari kode atau judul tiket..."
-                        class="w-full rounded-full bg-slate-100 dark:bg-slate-800 border-transparent pl-10 pr-4 py-2 text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20"
+                        class="w-full rounded-full bg-slate-100 dark:bg-[#232327] border-transparent pl-10 pr-4 py-2 text-sm text-slate-700 dark:text-zinc-200 placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#232327] focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20"
                     >
                 </form>
 
@@ -119,7 +119,7 @@
                         type="button"
                         onclick="toggleLfTheme()"
                         title="Ganti Mode Terang / Gelap"
-                        class="w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition cursor-pointer"
+                        class="w-9 h-9 rounded-full border border-slate-200 dark:border-[#383840] hover:bg-slate-50 dark:hover:bg-[#232327] flex items-center justify-center text-slate-600 dark:text-zinc-300 transition cursor-pointer"
                     >
                         <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
@@ -208,7 +208,7 @@
             </header>
 
             {{-- Isi Halaman --}}
-            <main class="flex-1 p-6 sm:p-8 bg-[#fcfcfd] dark:bg-slate-900/60 transition-colors">
+            <main class="flex-1 p-6 sm:p-8 bg-[#fcfcfd] dark:bg-[#1a1a1d] transition-colors">
                 @if (session('status'))
                     <div class="mb-5 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
                         {{ session('status') }}
