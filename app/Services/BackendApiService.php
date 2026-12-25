@@ -61,6 +61,11 @@ class BackendApiService
         return $this->send(fn () => $this->client($token)->patch($uri, $data));
     }
 
+    public function delete(string $uri, array $data = [], ?string $token = null): Response
+    {
+        return $this->send(fn () => $this->client($token)->delete($uri, $data));
+    }
+
     public function postWithFile(string $uri, array $data, string $fileField, ?UploadedFile $file, ?string $token = null): Response
     {
         return $this->send(function () use ($uri, $data, $fileField, $file, $token) {

@@ -63,6 +63,7 @@ class TicketController extends Controller
             'locations' => $locationsResponse->json('data') ?? [],
             'categories' => $categoriesResponse->json('data') ?? [],
             'selectedCategoryId' => $request->query('category_id'),
+            'selectedLocationId' => $request->query('location_id'),
             'prefillTitle' => $request->query('title'),
             'prefillDescription' => $request->query('description'),
         ]);
