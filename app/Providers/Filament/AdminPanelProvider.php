@@ -29,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->darkMode(false)
+            ->darkMode(true)
             ->brandName('LaporFasilitas')
             ->colors([
                 'primary' => Color::hex('#b6252a'),

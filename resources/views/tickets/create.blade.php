@@ -6,25 +6,25 @@
     <div class="max-w-2xl">
         <div class="flex items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-slate-900">Buat Laporan Kerusakan</h1>
-                <p class="mt-0.5 text-sm text-slate-500">Isi detail lokasi dan kendala supaya tim sarana bisa langsung menindaklanjuti.</p>
+                <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Buat Laporan Kerusakan</h1>
+                <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Isi detail lokasi dan kendala supaya tim sarana bisa langsung menindaklanjuti.</p>
             </div>
-            <a href="{{ route('tickets.index') }}" class="text-sm font-medium text-slate-500 hover:text-slate-800">
+            <a href="{{ route('tickets.index') }}" class="text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
                 Kembali
             </a>
         </div>
 
-        <form method="POST" action="{{ route('tickets.store') }}" enctype="multipart/form-data" class="mt-6 space-y-5 rounded-2xl border border-slate-200/80 bg-white p-6">
+        <form method="POST" action="{{ route('tickets.store') }}" enctype="multipart/form-data" class="mt-6 space-y-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/70 p-6">
             @csrf
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label for="location_id" class="block text-sm font-medium text-slate-700">Lokasi / Ruangan</label>
+                    <label for="location_id" class="block text-sm font-medium text-slate-700 dark:text-slate-200">Lokasi / Ruangan</label>
                     <select
                         id="location_id"
                         name="location_id"
                         required
-                        class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20"
+                        class="mt-1.5 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-2.5 text-sm focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20"
                     >
                         <option value="">-- Pilih Ruangan --</option>
                         @foreach ($locations as $loc)
@@ -37,12 +37,12 @@
                 </div>
 
                 <div>
-                    <label for="category_id" class="block text-sm font-medium text-slate-700">Kategori Kerusakan</label>
+                    <label for="category_id" class="block text-sm font-medium text-slate-700 dark:text-slate-200">Kategori Kerusakan</label>
                     <select
                         id="category_id"
                         name="category_id"
                         required
-                        class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20"
+                        class="mt-1.5 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-2.5 text-sm focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20"
                     >
                         <option value="">-- Pilih Kategori --</option>
                         @foreach ($categories as $cat)
@@ -56,7 +56,7 @@
             </div>
 
             <div>
-                <label for="title" class="block text-sm font-medium text-slate-700">Judul Laporan</label>
+                <label for="title" class="block text-sm font-medium text-slate-700 dark:text-slate-200">Judul Laporan</label>
                 <input
                     id="title"
                     name="title"
@@ -64,17 +64,17 @@
                     value="{{ old('title') }}"
                     required
                     placeholder="Contoh: AC di Lab 204 menetes di atas meja"
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-2.5 text-sm focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20"
                 >
                 @error('title') <p class="mt-1 text-xs text-[#ed1e28]">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label for="priority" class="block text-sm font-medium text-slate-700">Tingkat Urgensi</label>
+                <label for="priority" class="block text-sm font-medium text-slate-700 dark:text-slate-200">Tingkat Urgensi</label>
                 <select
                     id="priority"
                     name="priority"
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-2.5 text-sm focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20"
                 >
                     <option value="">Otomatis sesuai kategori</option>
                     <option value="low" @selected(old('priority') === 'low')>Rendah (Tidak mengganggu kelas)</option>
@@ -85,14 +85,14 @@
             </div>
 
             <div>
-                <label for="description" class="block text-sm font-medium text-slate-700">Detail Kerusakan</label>
+                <label for="description" class="block text-sm font-medium text-slate-700 dark:text-slate-200">Detail Kerusakan</label>
                 <textarea
                     id="description"
                     name="description"
                     rows="4"
                     required
                     placeholder="Jelaskan kondisi kerusakannya secara singkat dan jelas..."
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-2.5 text-sm focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20"
                 >{{ old('description') }}</textarea>
                 @error('description') <p class="mt-1 text-xs text-[#ed1e28]">{{ $message }}</p> @enderror
             </div>
