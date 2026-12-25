@@ -41,4 +41,15 @@ class NotificationController extends Controller
 
         return back()->with('status', 'Semua notifikasi ditandai sudah dibaca.');
     }
+
+    public function open(int $id, ?string $code = null): RedirectResponse
+    {
+        $this->api->patch("/api/notifications/{$id}/read");
+
+        if ($code) {
+            return redirect()->route('tickets.show', $code);
+        }
+
+        return redirect()->route('notifications.index');
+    }
 }
