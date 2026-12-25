@@ -1,5 +1,34 @@
 <style>
     /* Layout 1:1 dengan Dashboard Pelapor */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.45);
+        border-radius: 9999px;
+    }
+
+    @keyframes lfAdminFadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .fi-main > * {
+        animation: lfAdminFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
     html:not(.dark) body,
     html:not(.dark) .fi-body {
         background-color: #f4f5f7 !important;
@@ -28,11 +57,18 @@
     .fi-sidebar-item-button {
         border-radius: 0.75rem !important;
         padding: 0.55rem 0.85rem !important;
-        transition: all 0.15s ease !important;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
     .fi-sidebar-item-button:hover {
-        background-color: rgba(255, 255, 255, 0.14) !important;
+        background-color: rgba(255, 255, 255, 0.2) !important;
+        transform: translateX(4px) !important;
+    }
+
+    .fi-sidebar-item.fi-active .fi-sidebar-item-button:hover,
+    .fi-sidebar-item-active .fi-sidebar-item-button:hover {
+        background-color: #ffffff !important;
+        transform: none !important;
     }
 
     .fi-sidebar-item.fi-active .fi-sidebar-item-button,

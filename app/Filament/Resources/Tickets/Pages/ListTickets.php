@@ -13,6 +13,15 @@ class ListTickets extends ListRecords
 {
     protected static string $resource = TicketResource::class;
 
+    public function mount(): void
+    {
+        parent::mount();
+
+        if (blank($this->tableSearch) && filled(request('search'))) {
+            $this->tableSearch = (string) request('search');
+        }
+    }
+
     protected function getHeaderActions(): array
     {
         return [
