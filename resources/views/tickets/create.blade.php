@@ -72,7 +72,7 @@
                         id="title"
                         name="title"
                         type="text"
-                        value="{{ old('title') }}"
+                        value="{{ old('title', $prefillTitle ?? '') }}"
                         required
                         placeholder="Contoh: AC di Lab OPERA (D1) menetes di atas meja"
                         class="mt-1.5 w-full rounded-xl border border-slate-300 dark:border-[#383840] bg-slate-50/50 dark:bg-[#1a1a1d] text-slate-800 dark:text-zinc-100 px-3.5 py-2.5 text-sm focus:bg-white dark:focus:bg-[#1a1a1d] focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20 transition"
@@ -104,7 +104,7 @@
                         required
                         placeholder="Jelaskan kondisi kerusakannya secara singkat dan jelas..."
                         class="mt-1.5 w-full rounded-xl border border-slate-300 dark:border-[#383840] bg-slate-50/50 dark:bg-[#1a1a1d] text-slate-800 dark:text-zinc-100 px-3.5 py-2.5 text-sm focus:bg-white dark:focus:bg-[#1a1a1d] focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20 transition"
-                    >{{ old('description') }}</textarea>
+                    >{{ old('description', $prefillDescription ?? '') }}</textarea>
                     @error('description') <p class="mt-1 text-xs text-[#ed1e28]">{{ $message }}</p> @enderror
                 </div>
             </div>

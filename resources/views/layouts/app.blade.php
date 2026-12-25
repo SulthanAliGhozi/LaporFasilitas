@@ -86,6 +86,16 @@
                     </a>
 
                     <a
+                        href="{{ route('chat.index') }}"
+                        class="lf-nav-item flex items-center gap-3 px-4 py-2.5 rounded-2xl {{ request()->routeIs('chat.*') ? 'lf-nav-active font-semibold' : 'text-white/85 hover:bg-white/15 hover:text-white hover:translate-x-1' }}"
+                    >
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
+                        </svg>
+                        Asisten AI
+                    </a>
+
+                    <a
                         href="{{ route('profile.edit') }}"
                         class="lf-nav-item flex items-center gap-3 px-4 py-2.5 rounded-2xl {{ request()->routeIs('profile.*') ? 'lf-nav-active font-semibold' : 'text-white/85 hover:bg-white/15 hover:text-white hover:translate-x-1' }}"
                     >
@@ -104,10 +114,10 @@
                     Cek status tiket atau tanya langkah penanganan awal sebelum melapor.
                 </p>
                 <a
-                    href="{{ route('tickets.index') }}"
+                    href="{{ route('chat.index') }}"
                     class="mt-3 flex items-center justify-center w-full rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold leading-none py-2.5 px-3 transition"
                 >
-                    Pantau Tiket
+                    Tanya Asisten AI
                 </a>
             </div>
         </aside>
