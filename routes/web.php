@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TicketController;
@@ -34,4 +35,8 @@ Route::middleware('api.auth')->group(function () {
     Route::get('/notifications/{id}/open/{code?}', [NotificationController::class, 'open'])->name('notifications.open');
     Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+
+    Route::get('/chatbot', [ChatController::class, 'index'])->name('chat.index');
+    Route::post('/chatbot', [ChatController::class, 'send'])->name('chat.send');
+    Route::delete('/chatbot', [ChatController::class, 'clear'])->name('chat.clear');
 });
