@@ -6,9 +6,7 @@
     <title>@yield('title', 'Dashboard') — LaporFasilitas</title>
     <script>
         (function () {
-            const saved = localStorage.getItem('lf_theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (saved === 'dark' || (!saved && prefersDark)) {
+            if (localStorage.getItem('lf_theme') === 'dark') {
                 document.documentElement.classList.add('dark');
             }
         })();
