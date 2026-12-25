@@ -39,7 +39,7 @@
             @foreach ($byCategory as $cat)
                 <a
                     href="{{ route('tickets.create', ['category_id' => $cat['id']]) }}"
-                    class="group rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/70 p-4 hover:border-[#b6252a]/40 hover:shadow-md transition"
+                    class="group rounded-2xl border border-slate-200/80 dark:border-[#2e2e34] bg-white dark:bg-[#232327] p-4 hover:border-[#b6252a]/40 hover:shadow-md transition"
                 >
                     <div class="flex items-center justify-between">
                         <span class="w-9 h-9 rounded-xl bg-[#fdf2f2] dark:bg-[#b6252a]/20 text-[#b6252a] dark:text-red-300 flex items-center justify-center text-xs font-bold group-hover:bg-[#b6252a] group-hover:text-white transition">
@@ -61,7 +61,7 @@
     {{-- Grid Utama: Tabel Tiket Terbaru (Kiri) + Widget Donut & Statistik (Kanan) --}}
     <div class="mt-7 grid grid-cols-1 xl:grid-cols-12 gap-6 lf-animate" style="animation-delay: 80ms;">
         {{-- Kiri: Tabel Tiket Terbaru --}}
-        <div class="xl:col-span-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/70 p-5">
+        <div class="xl:col-span-8 rounded-2xl border border-slate-200/80 dark:border-[#2e2e34] bg-white dark:bg-[#232327] p-5">
             <div class="flex items-center justify-between">
                 <h2 class="text-base font-bold text-slate-900 dark:text-white">Tiket Terbaru Saya</h2>
                 <span class="text-xs text-slate-400">5 laporan terakhir</span>
@@ -127,7 +127,7 @@
 
         {{-- Kanan: Donut Persentase & Ringkasan Status --}}
         <div class="xl:col-span-4 space-y-5">
-            <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/70 p-5">
+            <div class="rounded-2xl border border-slate-200/80 dark:border-[#2e2e34] bg-white dark:bg-[#232327] p-5">
                 <div class="flex items-center justify-between">
                     <h2 class="text-base font-bold text-slate-900 dark:text-white">Tingkat Selesai</h2>
                     <span class="text-xs text-slate-400">Total {{ $total }} tiket</span>

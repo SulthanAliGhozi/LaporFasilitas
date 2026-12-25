@@ -1,3 +1,22 @@
+<script>
+    (function () {
+        const theme = localStorage.getItem('lf_theme') || 'light';
+        localStorage.setItem('theme', theme);
+        if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    })();
+
+    function toggleAdminTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        const next = isDark ? 'dark' : 'light';
+        localStorage.setItem('lf_theme', next);
+        localStorage.setItem('theme', next);
+    }
+</script>
+
 <style>
     /* Layout 1:1 dengan Dashboard Pelapor */
     html {
@@ -29,15 +48,14 @@
         animation: lfAdminFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    html:not(.dark) body,
-    html:not(.dark) .fi-body {
-        background-color: #f4f5f7 !important;
-        color: #0f172a !important;
-    }
-
+    /* Sidebar Maroon Tel-U */
     .fi-sidebar {
         background: linear-gradient(180deg, #b6252a 0%, #8f1a1e 100%) !important;
         border-right: none !important;
+    }
+
+    html.dark .fi-sidebar {
+        background: linear-gradient(180deg, #9e1c21 0%, #6f1216 100%) !important;
     }
 
     .fi-sidebar-header {
@@ -54,23 +72,41 @@
         color: rgba(255, 255, 255, 0.88) !important;
     }
 
+    /* Samakan ukuran icon & font dengan Dashboard User */
+    .fi-sidebar-item-icon {
+        width: 1rem !important;
+        height: 1rem !important;
+        flex-shrink: 0 !important;
+    }
+
+    .fi-sidebar-item-label {
+        font-size: 0.875rem !important;
+        line-height: 1.25rem !important;
+    }
+
+    .fi-sidebar-item-btn,
     .fi-sidebar-item-button {
         border-radius: 0.75rem !important;
-        padding: 0.55rem 0.85rem !important;
+        padding: 0.625rem 1rem !important;
+        gap: 0.75rem !important;
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
-    .fi-sidebar-item-button:hover {
-        background-color: rgba(255, 255, 255, 0.2) !important;
-        transform: translateX(4px) !important;
+    /* Fix kontras hover agar teks & ikon tetap putih tajam */
+    .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-btn:hover,
+    .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-button:hover {
+        background-color: rgba(0, 0, 0, 0.2) !important;
+        transform: translateX(3px) !important;
     }
 
-    .fi-sidebar-item.fi-active .fi-sidebar-item-button:hover,
-    .fi-sidebar-item-active .fi-sidebar-item-button:hover {
-        background-color: #ffffff !important;
-        transform: none !important;
+    .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-btn:hover .fi-sidebar-item-label,
+    .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-btn:hover .fi-sidebar-item-icon,
+    .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-button:hover .fi-sidebar-item-label,
+    .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-button:hover .fi-sidebar-item-icon {
+        color: #ffffff !important;
     }
 
+    .fi-sidebar-item.fi-active .fi-sidebar-item-btn,
     .fi-sidebar-item.fi-active .fi-sidebar-item-button,
     .fi-sidebar-item-active .fi-sidebar-item-button {
         background-color: #ffffff !important;
@@ -111,17 +147,12 @@
             margin-left: 17rem !important;
             width: calc(100% - 17rem) !important;
             box-sizing: border-box !important;
-            background: #ffffff !important;
             border-radius: 1.5rem 1.5rem 0 0 !important;
-            border-top: 1px solid rgba(226, 232, 240, 0.8) !important;
-            border-left: 1px solid rgba(226, 232, 240, 0.8) !important;
-            border-right: 1px solid rgba(226, 232, 240, 0.8) !important;
             box-shadow: none !important;
         }
 
         .fi-topbar {
             background: transparent !important;
-            border-bottom: 1px solid #f1f5f9 !important;
             box-shadow: none !important;
             padding-left: 1.5rem !important;
             padding-right: 1.5rem !important;
@@ -141,12 +172,7 @@
 
         .fi-main-ctn {
             width: 100% !important;
-            background-color: #fcfcfd !important;
             border-radius: 0 0 1.5rem 1.5rem !important;
-            border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
-            border-left: 1px solid rgba(226, 232, 240, 0.8) !important;
-            border-right: 1px solid rgba(226, 232, 240, 0.8) !important;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
         }
 
         .fi-main {
@@ -155,12 +181,105 @@
         }
     }
 
-    .fi-wi-stats-overview-stat,
-    .fi-section,
-    .fi-ta-ctn {
+    /* Light Mode Palette */
+    html:not(.dark) body,
+    html:not(.dark) .fi-body {
+        background-color: #f4f5f7 !important;
+        color: #0f172a !important;
+    }
+
+    html:not(.dark) .fi-topbar-ctn {
+        background: #ffffff !important;
+        border-top: 1px solid rgba(226, 232, 240, 0.8) !important;
+        border-left: 1px solid rgba(226, 232, 240, 0.8) !important;
+        border-right: 1px solid rgba(226, 232, 240, 0.8) !important;
+    }
+
+    html:not(.dark) .fi-topbar {
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
+
+    html:not(.dark) .fi-main-ctn {
+        background-color: #fcfcfd !important;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
+        border-left: 1px solid rgba(226, 232, 240, 0.8) !important;
+        border-right: 1px solid rgba(226, 232, 240, 0.8) !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    html:not(.dark) .lf-card,
+    html:not(.dark) .fi-wi-stats-overview-stat,
+    html:not(.dark) .fi-section,
+    html:not(.dark) .fi-ta-ctn {
         background-color: #ffffff !important;
-        border-radius: 1rem !important;
         border: 1px solid rgba(226, 232, 240, 0.85) !important;
+        border-radius: 1rem !important;
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
     }
+
+    html:not(.dark) .lf-title { color: #0f172a; }
+    html:not(.dark) .lf-text { color: #1e293b; }
+    html:not(.dark) .lf-muted { color: #64748b; }
+    html:not(.dark) .lf-divider { border-color: #f1f5f9; }
+    html:not(.dark) .lf-track { background-color: #f1f5f9; }
+    html:not(.dark) .lf-btn-outline { background: #ffffff; border: 1px solid #e2e8f0; color: #334155; }
+    html:not(.dark) .lf-search-input { background-color: #f1f5f9; color: #334155; }
+    html:not(.dark) .lf-dropdown { background: #ffffff; border: 1px solid #e2e8f0; }
+
+    /* Warm Charcoal Dark Mode (harmonis dengan Tel-U Maroon) */
+    html.dark body,
+    html.dark .fi-body {
+        background-color: #121214 !important;
+        color: #f4f4f5 !important;
+    }
+
+    html.dark .fi-topbar-ctn {
+        background: #1a1a1d !important;
+        border-top: 1px solid #2a2a30 !important;
+        border-left: 1px solid #2a2a30 !important;
+        border-right: 1px solid #2a2a30 !important;
+    }
+
+    html.dark .fi-topbar {
+        border-bottom: 1px solid #27272c !important;
+    }
+
+    html.dark .fi-main-ctn {
+        background-color: #1a1a1d !important;
+        border-bottom: 1px solid #2a2a30 !important;
+        border-left: 1px solid #2a2a30 !important;
+        border-right: 1px solid #2a2a30 !important;
+    }
+
+    html.dark .lf-card,
+    html.dark .fi-wi-stats-overview-stat,
+    html.dark .fi-section,
+    html.dark .fi-ta-ctn {
+        background-color: #232327 !important;
+        border: 1px solid #2e2e34 !important;
+        border-radius: 1rem !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    html.dark .fi-sidebar-item.fi-active .fi-sidebar-item-btn,
+    html.dark .fi-sidebar-item.fi-active .fi-sidebar-item-button,
+    html.dark .fi-sidebar-item-active .fi-sidebar-item-button {
+        background-color: #1a1a1d !important;
+    }
+
+    html.dark .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+    html.dark .fi-sidebar-item.fi-active .fi-sidebar-item-icon,
+    html.dark .fi-sidebar-item-active .fi-sidebar-item-label,
+    html.dark .fi-sidebar-item-active .fi-sidebar-item-icon {
+        color: #ffffff !important;
+    }
+
+    html.dark .lf-title { color: #f4f4f5; }
+    html.dark .lf-text { color: #e4e4e7; }
+    html.dark .lf-muted { color: #a1a1aa; }
+    html.dark .lf-divider { border-color: #2e2e34; }
+    html.dark .lf-track { background-color: #2e2e34; }
+    html.dark .lf-btn-outline { background: #232327; border: 1px solid #383840; color: #e4e4e7; }
+    html.dark .lf-search-input { background-color: #232327; color: #f4f4f5; border-color: #2e2e34; }
+    html.dark .lf-dropdown { background: #232327; border: 1px solid #2e2e34; }
 </style>
