@@ -51,3 +51,41 @@ html {
         animation: none;
     }
 }
+
+:root {
+    --lf-canvas-bg: #ffffff;
+}
+
+html.dark {
+    --lf-canvas-bg: #1a1a1d;
+}
+
+@media (min-width: 1024px) {
+    .lf-nav-active {
+        position: relative;
+        background-color: var(--lf-canvas-bg) !important;
+        border-radius: 9999px 0 0 9999px !important;
+    }
+
+    .lf-nav-active::before {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: -18px;
+        width: 18px;
+        height: 18px;
+        background: radial-gradient(circle at 0 0, transparent 18px, var(--lf-canvas-bg) 18.5px);
+        pointer-events: none;
+    }
+
+    .lf-nav-active::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        bottom: -18px;
+        width: 18px;
+        height: 18px;
+        background: radial-gradient(circle at 0 100%, transparent 18px, var(--lf-canvas-bg) 18.5px);
+        pointer-events: none;
+    }
+}

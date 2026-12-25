@@ -23,82 +23,85 @@
             ->implode('');
     @endphp
 
-    <div class="min-h-screen flex flex-col lg:flex-row p-2 sm:p-4 gap-4 max-w-[1440px] mx-auto">
-        {{-- Sidebar Kiri Tel-U Maroon --}}
-        <aside class="w-full lg:w-64 shrink-0 rounded-3xl bg-gradient-to-b from-[#b6252a] to-[#8f1a1e] dark:from-[#9e1c21] dark:to-[#6f1216] text-white p-5 flex flex-col justify-between shadow-lg">
-            <div>
-                <div class="flex items-center gap-3 px-1">
-                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-bold text-sm tracking-tight">
-                        LF
+    <div class="min-h-screen p-2 sm:p-4 max-w-[1440px] mx-auto flex items-stretch">
+        <div class="w-full rounded-3xl bg-gradient-to-b from-[#b6252a] to-[#8f1a1e] dark:from-[#9e1c21] dark:to-[#6f1216] p-2.5 sm:p-3 flex flex-col lg:flex-row shadow-xl">
+            {{-- Sidebar Kiri Tel-U Maroon --}}
+            <aside class="w-full lg:w-60 shrink-0 text-white py-3 pl-2 pr-2 lg:pr-0 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center gap-3 px-2">
+                        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-bold text-sm tracking-tight">
+                            LF
+                        </div>
+                        <div>
+                            <p class="font-bold text-base leading-tight">LaporFasilitas</p>
+                            <p class="text-[11px] text-white/75">Helpdesk Kampus</p>
+                        </div>
                     </div>
-                    <div>
-                        <p class="font-bold text-base leading-tight">LaporFasilitas</p>
-                        <p class="text-[11px] text-white/75">Helpdesk Kampus</p>
+
+                    {{-- CTA Utama ala Referensi UI --}}
+                    <div class="mt-6 pr-2 lg:pr-4">
+                        <a
+                            href="{{ route('tickets.create') }}"
+                            class="flex items-center justify-center gap-2 w-full rounded-full bg-white text-[#b6252a] hover:bg-slate-50 font-semibold py-2.5 px-4 text-sm shadow-sm transition"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            Buat Laporan
+                        </a>
                     </div>
+
+                    {{-- Menu Navigasi --}}
+                    <nav class="mt-6 space-y-1.5 text-sm">
+                        <a
+                            href="{{ route('dashboard') }}"
+                            class="flex items-center gap-3 px-4 py-2.5 transition {{ request()->routeIs('dashboard') ? 'lf-nav-active rounded-xl bg-white dark:bg-[#1a1a1d] text-[#b6252a] dark:text-white font-semibold' : 'mr-2 lg:mr-4 rounded-xl text-white/85 hover:bg-black/15 hover:text-white' }}"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+                            </svg>
+                            Dashboard
+                        </a>
+
+                        <a
+                            href="{{ route('tickets.index') }}"
+                            class="flex items-center gap-3 px-4 py-2.5 transition {{ request()->routeIs('tickets.index', 'tickets.show') ? 'lf-nav-active rounded-xl bg-white dark:bg-[#1a1a1d] text-[#b6252a] dark:text-white font-semibold' : 'mr-2 lg:mr-4 rounded-xl text-white/85 hover:bg-black/15 hover:text-white' }}"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
+                            </svg>
+                            Tiket Saya
+                        </a>
+
+                        <a
+                            href="{{ route('profile.edit') }}"
+                            class="flex items-center gap-3 px-4 py-2.5 transition {{ request()->routeIs('profile.*') ? 'lf-nav-active rounded-xl bg-white dark:bg-[#1a1a1d] text-[#b6252a] dark:text-white font-semibold' : 'mr-2 lg:mr-4 rounded-xl text-white/85 hover:bg-black/15 hover:text-white' }}"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                            </svg>
+                            Profil Saya
+                        </a>
+                    </nav>
                 </div>
 
-                {{-- CTA Utama ala Referensi UI --}}
-                <a
-                    href="{{ route('tickets.create') }}"
-                    class="mt-6 flex items-center justify-center gap-2 w-full rounded-full bg-white text-[#b6252a] hover:bg-slate-50 font-semibold py-2.5 px-4 text-sm shadow-sm transition"
-                >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                    Buat Laporan
-                </a>
-
-                {{-- Menu Navigasi --}}
-                <nav class="mt-6 space-y-1.5 text-sm">
-                    <a
-                        href="{{ route('dashboard') }}"
-                        class="flex items-center gap-3 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard') ? 'bg-white dark:bg-slate-900 text-[#b6252a] dark:text-white font-semibold shadow-sm' : 'text-white/85 hover:bg-white/12' }}"
-                    >
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
-                        </svg>
-                        Dashboard
-                    </a>
-
+                {{-- Kartu Support 24/7 di Kiri Bawah ala Referensi Gambar 1 --}}
+                <div class="mt-8 mr-2 lg:mr-4 rounded-2xl bg-white/12 p-4 border border-white/15">
+                    <p class="text-xs font-semibold text-white">Bantuan AI 24/7</p>
+                    <p class="mt-1 text-[11px] text-white/80 leading-relaxed">
+                        Cek status tiket atau tanya langkah penanganan awal sebelum melapor.
+                    </p>
                     <a
                         href="{{ route('tickets.index') }}"
-                        class="flex items-center gap-3 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('tickets.index', 'tickets.show') ? 'bg-white dark:bg-slate-900 text-[#b6252a] dark:text-white font-semibold shadow-sm' : 'text-white/85 hover:bg-white/12' }}"
+                        class="mt-3 inline-flex items-center justify-center w-full rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold py-2 transition"
                     >
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
-                        </svg>
-                        Tiket Saya
+                        Pantau Tiket
                     </a>
+                </div>
+            </aside>
 
-                    <a
-                        href="{{ route('profile.edit') }}"
-                        class="flex items-center gap-3 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('profile.*') ? 'bg-white dark:bg-slate-900 text-[#b6252a] dark:text-white font-semibold shadow-sm' : 'text-white/85 hover:bg-white/12' }}"
-                    >
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                        </svg>
-                        Profil Saya
-                    </a>
-                </nav>
-            </div>
-
-            {{-- Kartu Support 24/7 di Kiri Bawah ala Referensi Gambar 1 --}}
-            <div class="mt-8 rounded-2xl bg-white/12 p-4 border border-white/15">
-                <p class="text-xs font-semibold text-white">Bantuan AI 24/7</p>
-                <p class="mt-1 text-[11px] text-white/80 leading-relaxed">
-                    Cek status tiket atau tanya langkah penanganan awal sebelum melapor.
-                </p>
-                <a
-                    href="{{ route('tickets.index') }}"
-                    class="mt-3 inline-flex items-center justify-center w-full rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold py-2 transition"
-                >
-                    Pantau Tiket
-                </a>
-            </div>
-        </aside>
-
-        {{-- Konten Utama Putih / Warm Charcoal Rounded --}}
-        <div class="flex-1 bg-white dark:bg-[#1a1a1d] rounded-3xl shadow-sm border border-slate-200/70 dark:border-[#2a2a30] flex flex-col overflow-hidden transition-colors">
+            {{-- Konten Utama Putih / Warm Charcoal Rounded --}}
+            <div class="flex-1 bg-white dark:bg-[#1a1a1d] rounded-2xl sm:rounded-3xl shadow-sm flex flex-col overflow-hidden transition-colors">
             {{-- Topbar --}}
             <header class="px-6 py-4 border-b border-slate-100 dark:border-[#27272c] flex flex-wrap items-center justify-between gap-4">
                 <form method="GET" action="{{ route('tickets.index') }}" class="relative w-full sm:w-80">
@@ -223,6 +226,7 @@
 
                 @yield('content')
             </main>
+            </div>
         </div>
     </div>
 
