@@ -2,10 +2,15 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Models\User;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class UsersTable
@@ -14,34 +19,52 @@ class UsersTable
     {
         return $table
             ->columns([
+                ImageColumn::make('avatar_path')
+                    ->label('Foto')
+                    ->disk('public')
+                    ->circular()
+                    ->defaultImageUrl(fn (User $record): string => 'https://ui-avatars.com/api/?name=' . urlencode((string) $record->name) . '&background=b6252a&color=ffffff'),
                 TextColumn::make('name')
-                    ->searchable(),
-                TextColumn::make('email')
-                    ->label('Email address')
-                    ->searchable(),
-                TextColumn::make('email_verified_at')
-                    ->dateTime()
-                    ->sortable(),
+                    ->label('Pengguna')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('bold')
+                    ->description(fn (User $record): string => $record->email),
                 TextColumn::make('role')
+                    ->label('Peran')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'admin' => 'Admin',
+                        'technician' => 'Teknisi',
+                        default => 'Pelapor',
+                    })
+                    ->color(fn (string $state): string => match ($state) {
+                        'admin' => 'danger',
+                        'technician' => 'warning',
+                        default => 'info',
+                    }),
+                TextColumn::make('unit_name')
+                    ->label('Prodi / Unit')
+                    ->placeholder('-')
                     ->searchable(),
                 TextColumn::make('phone')
+                    ->label('Telepon')
+                    ->placeholder('-')
                     ->searchable(),
-                TextColumn::make('unit_name')
-                    ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('role')
+                    ->label('Peran')
+                    ->options([
+                        'admin' => 'Admin Pengelola',
+                        'technician' => 'Teknisi',
+                        'reporter' => 'Pelapor',
+                    ]),
             ])
             ->recordActions([
+                ViewAction::make(),
                 EditAction::make(),
+                DeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

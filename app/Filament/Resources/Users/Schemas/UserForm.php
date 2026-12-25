@@ -2,9 +2,12 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 
 class UserForm
 {
@@ -12,36 +15,52 @@ class UserForm
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Nama Lengkap')
-                    ->required()
-                    ->maxLength(120),
-                TextInput::make('email')
-                    ->label('Email')
-                    ->email()
-                    ->required()
-                    ->unique(ignoreRecord: true),
-                TextInput::make('password')
-                    ->label('Kata Sandi')
-                    ->password()
-                    ->dehydrated(fn (?string $state): bool => filled($state))
-                    ->required(fn (string $operation): bool => $operation === 'create')
-                    ->minLength(8),
-                Select::make('role')
-                    ->label('Peran')
-                    ->options([
-                        'admin' => 'Admin Pengelola',
-                        'reporter' => 'Pelapor',
-                    ])
-                    ->required()
-                    ->default('reporter'),
-                TextInput::make('phone')
-                    ->label('No. Telepon')
-                    ->tel()
-                    ->maxLength(25),
-                TextInput::make('unit_name')
-                    ->label('Prodi / Unit')
-                    ->maxLength(120),
+                Section::make('Identitas & Hak Akses Pengguna')
+                    ->description('Atur data akun dan peran pengguna di sistem.')
+                    ->icon(Heroicon::OutlinedUsers)
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Nama Lengkap')
+                            ->required()
+                            ->maxLength(120),
+                        TextInput::make('email')
+                            ->label('Email')
+                            ->email()
+                            ->required()
+                            ->unique(ignoreRecord: true),
+                        TextInput::make('password')
+                            ->label('Kata Sandi')
+                            ->password()
+                            ->revealable()
+                            ->dehydrated(fn (?string $state): bool => filled($state))
+                            ->required(fn (string $operation): bool => $operation === 'create')
+                            ->minLength(8),
+                        Select::make('role')
+                            ->label('Peran')
+                            ->options([
+                                'admin' => 'Admin Pengelola',
+                                'technician' => 'Teknisi',
+                                'reporter' => 'Pelapor',
+                            ])
+                            ->required()
+                            ->default('reporter'),
+                        TextInput::make('phone')
+                            ->label('No. Telepon / WhatsApp')
+                            ->tel()
+                            ->maxLength(25),
+                        TextInput::make('unit_name')
+                            ->label('Prodi / Unit')
+                            ->maxLength(120),
+                        FileUpload::make('avatar_path')
+                            ->label('Foto Profil')
+                            ->image()
+                            ->avatar()
+                            ->disk('public')
+                            ->directory('avatars')
+                            ->maxSize(2048)
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 }
