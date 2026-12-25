@@ -17,6 +17,7 @@ class Ticket extends Model
         'priority',
         'status',
         'technician_name',
+        'technician_id',
         'due_at',
         'resolved_at',
     ];
@@ -32,6 +33,11 @@ class Ticket extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function technician()
+    {
+        return $this->belongsTo(User::class, 'technician_id');
     }
 
     public function location()

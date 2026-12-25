@@ -24,6 +24,8 @@ Route::middleware('api.auth')->group(function () {
     Route::get('/tickets/create', [TicketController::class, 'create'])->name('tickets.create');
     Route::post('/tickets', [TicketController::class, 'store'])->name('tickets.store');
     Route::get('/tickets/{ticket_code}', [TicketController::class, 'show'])->name('tickets.show');
+    Route::post('/tickets/{ticket_code}/progress', [TicketController::class, 'updateProgress'])->name('tickets.progress');
+    Route::post('/tickets/{ticket_code}/comment', [TicketController::class, 'addComment'])->name('tickets.comment');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');

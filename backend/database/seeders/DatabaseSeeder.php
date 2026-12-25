@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Location;
 use App\Models\Notification;
+use App\Models\Technician;
 use App\Models\Ticket;
 use App\Models\TicketLog;
 use App\Models\User;
@@ -116,6 +117,35 @@ class DatabaseSeeder extends Seeder
             Category::create(['name' => 'Furnitur & Ruangan', 'sla_hours' => 24, 'default_priority' => 'low']),
         ];
 
+        $techSeeds = [
+            ['name' => 'Pak Hendra', 'email' => 'pak.hendra@laporfasilitas.test', 'specialty' => 'AC & Ventilasi (HVAC)', 'phone' => '081211112222'],
+            ['name' => 'Pak Agus', 'email' => 'pak.agus@laporfasilitas.test', 'specialty' => 'Kelistrikan', 'phone' => '081222223333'],
+            ['name' => 'Tim IT & Jaringan FIT', 'email' => 'tim.it.jaringan.fit@laporfasilitas.test', 'specialty' => 'Jaringan & Proyektor', 'phone' => '081233334444'],
+            ['name' => 'Pak Dedi', 'email' => 'pak.dedi@laporfasilitas.test', 'specialty' => 'Sanitasi, Air & Sipil', 'phone' => '081244445555'],
+        ];
+
+        $techUsers = [];
+        foreach ($techSeeds as $item) {
+            $techUser = User::create([
+                'name' => $item['name'],
+                'email' => $item['email'],
+                'password' => Hash::make('password123'),
+                'role' => 'technician',
+                'phone' => $item['phone'],
+                'unit_name' => 'Teknisi — ' . $item['specialty'],
+            ]);
+
+            Technician::create([
+                'user_id' => $techUser->id,
+                'name' => $item['name'],
+                'specialty' => $item['specialty'],
+                'phone' => $item['phone'],
+                'is_active' => true,
+            ]);
+
+            $techUsers[] = $techUser;
+        }
+
         $ticket1 = Ticket::create([
             'ticket_code' => 'LPR-2026-0001',
             'user_id' => $reporter->id,
@@ -125,7 +155,8 @@ class DatabaseSeeder extends Seeder
             'description' => 'Unit AC bagian depan menetes cukup deras sejak jam 08.00 pagi dan mengenai meja baris pertama.',
             'priority' => 'high',
             'status' => 'in_progress',
-            'technician_name' => 'Pak Hendra (Teknisi HVAC)',
+            'technician_name' => $techUsers[0]->name,
+            'technician_id' => $techUsers[0]->id,
             'due_at' => now()->addHours(12),
         ]);
 

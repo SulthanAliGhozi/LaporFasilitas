@@ -17,8 +17,14 @@ class TicketController extends Controller
 {
     public function summary(Request $request): JsonResponse
     {
-        $userId = $request->user()->id;
-        $baseQuery = Ticket::where('user_id', $userId);
+        $user = $request->user();
+        $isTechnician = $user->role === 'technician';
+
+        $baseQuery = Ticket::query()->when(
+            $isTechnician,
+            fn ($q) => $q->where('technician_id', $user->id),
+            fn ($q) => $q->where('user_id', $user->id)
+        );
 
         $total = (clone $baseQuery)->count();
         $open = (clone $baseQuery)->where('status', 'open')->count();
@@ -34,7 +40,9 @@ class TicketController extends Controller
         $resolvedRate = $total > 0 ? (int) round(($resolved / $total) * 100) : 0;
 
         $byCategory = Category::withCount([
-            'tickets' => fn ($q) => $q->where('user_id', $userId),
+            'tickets' => fn ($q) => $isTechnician
+                ? $q->where('technician_id', $user->id)
+                : $q->where('user_id', $user->id),
         ])->orderBy('name')->get(['id', 'name', 'sla_hours', 'default_priority']);
 
         $recentTickets = (clone $baseQuery)
@@ -61,8 +69,13 @@ class TicketController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = Ticket::with(['location', 'category'])
-            ->where('user_id', $request->user()->id)
+        $user = $request->user();
+        $query = Ticket::with(['location', 'category', 'user'])
+            ->when(
+                $user->role === 'technician',
+                fn ($q) => $q->where('technician_id', $user->id),
+                fn ($q) => $q->where('user_id', $user->id)
+            )
             ->latest();
 
         if ($status = $request->query('status')) {
@@ -176,13 +189,135 @@ class TicketController extends Controller
             ->firstOrFail();
 
         $user = $request->user();
-        if ($user->role !== 'admin' && $ticket->user_id !== $user->id) {
+        $isAssignedTech = $user->role === 'technician' && $ticket->technician_id === $user->id;
+
+        if ($user->role !== 'admin' && $ticket->user_id !== $user->id && ! $isAssignedTech) {
             return response()->json([
                 'message' => 'Kamu tidak punya akses untuk melihat tiket ini.',
             ], 403);
         }
 
         return response()->json([
+            'data' => $this->transformTicket($ticket, includeLogs: true),
+        ]);
+    }
+
+    public function updateProgress(Request $request, string $ticketCode): JsonResponse
+    {
+        $ticket = Ticket::with(['user', 'location', 'category'])
+            ->where('ticket_code', Str::upper($ticketCode))
+            ->firstOrFail();
+
+        $user = $request->user();
+        if ($user->role !== 'admin' && ! ($user->role === 'technician' && $ticket->technician_id === $user->id)) {
+            return response()->json([
+                'message' => 'Hanya teknisi yang ditugaskan yang dapat memperbarui progres tiket ini.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:in_progress,resolved'],
+            'note' => ['required', 'string', 'min:5'],
+            'evidence' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $evidencePath = null;
+        if ($request->hasFile('evidence')) {
+            $evidencePath = $request->file('evidence')->store('tickets/evidence', 'public');
+        }
+
+        $oldStatus = $ticket->status;
+
+        DB::transaction(function () use ($ticket, $user, $validated, $evidencePath, $oldStatus) {
+            $ticket->update([
+                'status' => $validated['status'],
+                'technician_name' => $ticket->technician_name ?: $user->name,
+                'resolved_at' => $validated['status'] === 'resolved' ? now() : null,
+            ]);
+
+            TicketLog::create([
+                'ticket_id' => $ticket->id,
+                'user_id' => $user->id,
+                'status_from' => $oldStatus,
+                'status_to' => $validated['status'],
+                'note' => $validated['note'],
+                'evidence_path' => $evidencePath,
+            ]);
+
+            $statusTitle = $validated['status'] === 'resolved'
+                ? "Tiket {$ticket->ticket_code} telah selesai diperbaiki"
+                : "Update penanganan tiket {$ticket->ticket_code}";
+
+            Notification::create([
+                'user_id' => $ticket->user_id,
+                'ticket_id' => $ticket->id,
+                'title' => $statusTitle,
+                'message' => "{$user->name}: {$validated['note']}",
+            ]);
+        });
+
+        if ($ticket->user) {
+            app(BrevoEmailService::class)->sendTicketNotification(
+                toEmail: $ticket->user->email,
+                toName: $ticket->user->name,
+                ticketCode: $ticket->ticket_code,
+                title: $ticket->title,
+                statusLabel: $validated['status'] === 'resolved' ? 'Selesai Diperbaiki' : 'Sedang Dikerjakan',
+                note: "{$user->name}: {$validated['note']}",
+            );
+        }
+
+        $ticket->load(['location', 'category', 'user', 'logs.user']);
+
+        return response()->json([
+            'message' => 'Laporan penanganan berhasil disimpan.',
+            'data' => $this->transformTicket($ticket, includeLogs: true),
+        ]);
+    }
+
+    public function addComment(Request $request, string $ticketCode): JsonResponse
+    {
+        $ticket = Ticket::with(['user', 'technician'])
+            ->where('ticket_code', Str::upper($ticketCode))
+            ->firstOrFail();
+
+        $user = $request->user();
+        $canAccess = $user->role === 'admin'
+            || $ticket->user_id === $user->id
+            || ($user->role === 'technician' && $ticket->technician_id === $user->id);
+
+        if (! $canAccess) {
+            return response()->json([
+                'message' => 'Kamu tidak punya akses untuk memberi komentar pada tiket ini.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'note' => ['required', 'string', 'min:3', 'max:1000'],
+        ]);
+
+        TicketLog::create([
+            'ticket_id' => $ticket->id,
+            'user_id' => $user->id,
+            'status_from' => $ticket->status,
+            'status_to' => $ticket->status,
+            'note' => $validated['note'],
+        ]);
+
+        $recipientId = $user->id === $ticket->user_id ? $ticket->technician_id : $ticket->user_id;
+        if ($recipientId) {
+            Notification::create([
+                'user_id' => $recipientId,
+                'ticket_id' => $ticket->id,
+                'title' => "Catatan baru pada {$ticket->ticket_code}",
+                'message' => "{$user->name}: {$validated['note']}",
+            ]);
+        }
+
+        $ticket->load(['location', 'category', 'user', 'logs.user']);
+
+        return response()->json([
+            'message' => 'Catatan berhasil ditambahkan.',
             'data' => $this->transformTicket($ticket, includeLogs: true),
         ]);
     }
@@ -213,6 +348,11 @@ class TicketController extends Controller
         ];
 
         if ($includeLogs) {
+            $data['reporter'] = $ticket->user ? [
+                'name' => $ticket->user->name,
+                'unit_name' => $ticket->user->unit_name,
+                'phone' => $ticket->user->phone,
+            ] : null;
             $data['logs'] = $ticket->logs->map(fn (TicketLog $log) => [
                 'id' => $log->id,
                 'status_from' => $log->status_from,

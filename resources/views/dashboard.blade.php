@@ -11,6 +11,8 @@
         $overdue = $stats['overdue'] ?? 0;
         $resolvedRate = $stats['resolved_rate'] ?? 0;
 
+        $isTechnician = (session('api_user.role') ?? 'reporter') === 'technician';
+
         $statusLabels = [
             'open' => ['label' => 'Tiket Masuk', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
             'in_progress' => ['label' => 'Ditangani', 'class' => 'bg-sky-50 text-sky-700 border-sky-200'],
@@ -21,24 +23,30 @@
 
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Ringkasan Laporan</h1>
-            <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Pantau status aduan fasilitas dan buat laporan baru dengan cepat.</p>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">
+                {{ $isTechnician ? 'Ringkasan Tugas Teknisi' : 'Ringkasan Laporan' }}
+            </h1>
+            <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+                {{ $isTechnician ? 'Pantau tiket kerusakan yang ditugaskan kepada kamu dan kirim laporan penyelesaiannya.' : 'Pantau status aduan fasilitas dan buat laporan baru dengan cepat.' }}
+            </p>
         </div>
         <a
             href="{{ route('tickets.index') }}"
             class="rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 transition"
         >
-            Lihat Semua Tiket
+            {{ $isTechnician ? 'Lihat Semua Tugas' : 'Lihat Semua Tiket' }}
         </a>
     </div>
 
     {{-- Baris Atas: Kartu Akses Cepat Kategori --}}
     <div class="mt-6 lf-animate">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lapor Cepat per Kategori</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            {{ $isTechnician ? 'Filter Tugas per Kategori' : 'Lapor Cepat per Kategori' }}
+        </p>
         <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5">
             @foreach ($byCategory as $cat)
                 <a
-                    href="{{ route('tickets.create', ['category_id' => $cat['id']]) }}"
+                    href="{{ $isTechnician ? route('tickets.index', ['category_id' => $cat['id']]) : route('tickets.create', ['category_id' => $cat['id']]) }}"
                     class="group rounded-2xl border border-slate-200/80 dark:border-[#2e2e34] bg-white dark:bg-[#232327] p-4 hover:border-[#b6252a]/40 hover:shadow-md transition"
                 >
                     <div class="flex items-center justify-between">
@@ -51,7 +59,7 @@
                         {{ $cat['name'] }}
                     </p>
                     <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                        {{ $cat['tickets_count'] ?? 0 }} laporan kamu
+                        {{ $cat['tickets_count'] ?? 0 }} {{ $isTechnician ? 'tugas kamu' : 'laporan kamu' }}
                     </p>
                 </a>
             @endforeach
@@ -63,16 +71,22 @@
         {{-- Kiri: Tabel Tiket Terbaru --}}
         <div class="xl:col-span-8 rounded-2xl border border-slate-200/80 dark:border-[#2e2e34] bg-white dark:bg-[#232327] p-5">
             <div class="flex items-center justify-between">
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Tiket Terbaru Saya</h2>
-                <span class="text-xs text-slate-400">5 laporan terakhir</span>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">
+                    {{ $isTechnician ? 'Tugas Terbaru Saya' : 'Tiket Terbaru Saya' }}
+                </h2>
+                <span class="text-xs text-slate-400">5 {{ $isTechnician ? 'tugas terakhir' : 'laporan terakhir' }}</span>
             </div>
 
             @if (count($recentTickets) === 0)
                 <div class="py-12 text-center">
-                    <p class="text-sm text-slate-500">Belum ada laporan kerusakan yang kamu kirim.</p>
-                    <a href="{{ route('tickets.create') }}" class="mt-3 inline-flex rounded-xl bg-[#b6252a] text-white text-xs font-semibold px-4 py-2">
-                        Buat Laporan Pertama
-                    </a>
+                    <p class="text-sm text-slate-500">
+                        {{ $isTechnician ? 'Belum ada tiket perbaikan yang ditugaskan kepada kamu.' : 'Belum ada laporan kerusakan yang kamu kirim.' }}
+                    </p>
+                    @if (! $isTechnician)
+                        <a href="{{ route('tickets.create') }}" class="mt-3 inline-flex rounded-xl bg-[#b6252a] text-white text-xs font-semibold px-4 py-2">
+                            Buat Laporan Pertama
+                        </a>
+                    @endif
                 </div>
             @else
                 <div class="mt-4 overflow-x-auto">

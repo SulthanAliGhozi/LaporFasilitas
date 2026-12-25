@@ -32,6 +32,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/tickets', [TicketController::class, 'index']);
     Route::post('/tickets', [TicketController::class, 'store']);
     Route::get('/tickets/{ticket_code}', [TicketController::class, 'show']);
+    Route::post('/tickets/{ticket_code}/progress', [TicketController::class, 'updateProgress']);
+    Route::post('/tickets/{ticket_code}/comment', [TicketController::class, 'addComment']);
 
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
