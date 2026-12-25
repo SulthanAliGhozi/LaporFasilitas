@@ -169,7 +169,15 @@ class DatabaseSeeder extends Seeder
             'user_id' => $reporter->id,
             'ticket_id' => $ticket1->id,
             'title' => 'Tiket LPR-2026-0001 sedang ditangani',
-            'message' => 'Pak Hendra (Teknisi HVAC) sudah ditugaskan untuk menangani AC di Lab 204.',
+            'message' => 'Pak Hendra (Teknisi HVAC) sudah ditugaskan untuk menangani AC di Lab OPERA (D1).',
+            'is_read' => false,
+        ]);
+
+        Notification::create([
+            'user_id' => $reporter->id,
+            'ticket_id' => $ticket2->id,
+            'title' => 'Tiket LPR-2026-0002 berhasil dikirim',
+            'message' => 'Laporan kabel HDMI proyektor Lab Jaringan (G3) sudah masuk antrean petugas.',
             'is_read' => false,
         ]);
     }
