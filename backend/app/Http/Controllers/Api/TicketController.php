@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Notification;
 use App\Models\Ticket;
 use App\Models\TicketLog;
+use App\Services\BrevoEmailService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -140,8 +142,24 @@ class TicketController extends Controller
                 'note' => 'Laporan kerusakan dikirim oleh pelapor.',
             ]);
 
+            Notification::create([
+                'user_id' => $request->user()->id,
+                'ticket_id' => $created->id,
+                'title' => "Tiket {$created->ticket_code} berhasil dibuat",
+                'message' => 'Laporan kamu sudah masuk antrean dan akan segera dicek petugas.',
+            ]);
+
             return $created;
         });
+
+        app(BrevoEmailService::class)->sendTicketNotification(
+            toEmail: $request->user()->email,
+            toName: $request->user()->name,
+            ticketCode: $ticket->ticket_code,
+            title: $ticket->title,
+            statusLabel: 'Tiket Masuk',
+            note: 'Laporan kamu sudah tercatat di sistem dan menunggu penugasan teknisi.',
+        );
 
         $ticket->load(['location', 'category', 'logs.user']);
 

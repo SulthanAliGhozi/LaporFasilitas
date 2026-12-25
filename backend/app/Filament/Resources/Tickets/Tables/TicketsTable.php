@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Tickets\Tables;
 use App\Models\Notification;
 use App\Models\Ticket;
 use App\Models\TicketLog;
+use App\Services\BrevoEmailService;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -164,6 +165,17 @@ class TicketsTable
                             'message' => "{$data['technician_name']} ditugaskan untuk menangani laporan kamu.",
                         ]);
 
+                        if ($record->user) {
+                            app(BrevoEmailService::class)->sendTicketNotification(
+                                toEmail: $record->user->email,
+                                toName: $record->user->name,
+                                ticketCode: $record->ticket_code,
+                                title: $record->title,
+                                statusLabel: 'Sedang Ditangani',
+                                note: "Ditugaskan ke {$data['technician_name']}. {$data['note']}",
+                            );
+                        }
+
                         FilamentNotification::make()
                             ->title('Teknisi berhasil ditugaskan')
                             ->success()
@@ -210,6 +222,17 @@ class TicketsTable
                             'message' => $data['note'],
                         ]);
 
+                        if ($record->user) {
+                            app(BrevoEmailService::class)->sendTicketNotification(
+                                toEmail: $record->user->email,
+                                toName: $record->user->name,
+                                ticketCode: $record->ticket_code,
+                                title: $record->title,
+                                statusLabel: 'Selesai Diperbaiki',
+                                note: $data['note'],
+                            );
+                        }
+
                         FilamentNotification::make()
                             ->title('Tiket ditandai selesai')
                             ->success()
@@ -247,6 +270,17 @@ class TicketsTable
                             'title' => "Tiket {$record->ticket_code} ditolak",
                             'message' => $data['note'],
                         ]);
+
+                        if ($record->user) {
+                            app(BrevoEmailService::class)->sendTicketNotification(
+                                toEmail: $record->user->email,
+                                toName: $record->user->name,
+                                ticketCode: $record->ticket_code,
+                                title: $record->title,
+                                statusLabel: 'Ditolak',
+                                note: $data['note'],
+                            );
+                        }
 
                         FilamentNotification::make()
                             ->title('Tiket ditolak')
