@@ -35,7 +35,7 @@
                         >
                             <option value="">-- Pilih Ruangan --</option>
                             @foreach ($locations as $loc)
-                                <option value="{{ $loc['id'] }}" @selected(old('location_id') == $loc['id'])>
+                                <option value="{{ $loc['id'] }}" @selected(old('location_id', $selectedLocationId ?? null) == $loc['id'])>
                                     {{ $loc['building'] }} · {{ $loc['room_name'] }} ({{ $loc['floor'] }})
                                 </option>
                             @endforeach
@@ -112,10 +112,23 @@
             {{-- Kolom Kanan: Upload Foto & Kirim --}}
             <div class="lg:col-span-5 space-y-5">
                 <div class="rounded-2xl border border-slate-200/80 dark:border-[#2e2e34] bg-white dark:bg-[#232327] p-6">
-                    <h2 class="text-sm font-bold text-slate-900 dark:text-white">Foto Bukti Kerusakan</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Opsional. Format JPG, PNG, atau WebP maksimal 2MB.</p>
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Foto Bukti Kerusakan</h2>
+                            <p class="text-xs text-slate-400 mt-0.5">Opsional. Format JPG, PNG, atau WebP maksimal 2MB.</p>
+                        </div>
+                        <button
+                            id="photo-clear-btn"
+                            type="button"
+                            onclick="clearTicketPhoto()"
+                            class="hidden text-xs font-semibold text-[#b6252a] hover:underline"
+                        >
+                            Hapus Foto
+                        </button>
+                    </div>
 
                     <label
+                        id="photo-dropzone"
                         for="photo"
                         class="mt-4 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 dark:border-[#383840] hover:border-[#b6252a] dark:hover:border-[#b6252a] bg-slate-50/60 dark:bg-[#1a1a1d] p-6 text-center cursor-pointer transition"
                     >
@@ -129,8 +142,10 @@
                             <p class="mt-1 text-xs text-slate-400">atau seret berkas ke area ini</p>
                         </div>
                         <img id="photo-preview" src="" alt="Preview foto" class="hidden max-h-52 rounded-xl object-cover shadow-sm">
+                        <p id="photo-filename" class="hidden mt-2 text-xs font-medium text-slate-500 dark:text-zinc-400 truncate max-w-full"></p>
                         <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="previewTicketPhoto(this)">
                     </label>
+                    <p id="photo-client-error" class="hidden mt-2 text-xs text-[#ed1e28]"></p>
                     @error('photo') <p class="mt-2 text-xs text-[#ed1e28]">{{ $message }}</p> @enderror
                 </div>
 
@@ -168,20 +183,89 @@
         function previewTicketPhoto(input) {
             const preview = document.getElementById('photo-preview');
             const placeholder = document.getElementById('photo-placeholder');
+            const filename = document.getElementById('photo-filename');
+            const clearBtn = document.getElementById('photo-clear-btn');
+            const errBox = document.getElementById('photo-client-error');
+            if (errBox) {
+                errBox.textContent = '';
+                errBox.classList.add('hidden');
+            }
+
             if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 2 * 1024 * 1024) {
+                    if (errBox) {
+                        errBox.textContent = 'Ukuran foto melebihi 2MB. Silakan pilih file yang lebih kecil.';
+                        errBox.classList.remove('hidden');
+                    }
+                    input.value = '';
+                    return;
+                }
+
                 const reader = new FileReader();
                 reader.onload = function (e) {
                     preview.src = e.target.result;
                     preview.classList.remove('hidden');
                     placeholder.classList.add('hidden');
+                    if (filename) {
+                        filename.textContent = file.name;
+                        filename.classList.remove('hidden');
+                    }
+                    if (clearBtn) clearBtn.classList.remove('hidden');
                 };
-                reader.readAsDataURL(input.files[0]);
+                reader.readAsDataURL(file);
             }
         }
 
-        document.addEventListener('DOMContentLoaded', function () {
+        function clearTicketPhoto() {
+            const input = document.getElementById('photo');
+            const preview = document.getElementById('photo-preview');
+            const placeholder = document.getElementById('photo-placeholder');
+            const filename = document.getElementById('photo-filename');
+            const clearBtn = document.getElementById('photo-clear-btn');
+            if (input) input.value = '';
+            if (preview) {
+                preview.src = '';
+                preview.classList.add('hidden');
+            }
+            if (placeholder) placeholder.classList.remove('hidden');
+            if (filename) {
+                filename.textContent = '';
+                filename.classList.add('hidden');
+            }
+            if (clearBtn) clearBtn.classList.add('hidden');
+        }
+
+        (function initTicketCreateForm() {
             const catSelect = document.getElementById('category_id');
             if (catSelect) updateSlaBadge(catSelect);
-        });
+
+            const dropzone = document.getElementById('photo-dropzone');
+            const fileInput = document.getElementById('photo');
+            if (dropzone && fileInput && !dropzone.dataset.bound) {
+                dropzone.dataset.bound = '1';
+                ['dragenter', 'dragover'].forEach(function (evt) {
+                    dropzone.addEventListener(evt, function (e) {
+                        e.preventDefault();
+                        dropzone.classList.add('border-[#b6252a]', 'bg-[#fdf2f2]/60');
+                    });
+                });
+                ['dragleave', 'drop'].forEach(function (evt) {
+                    dropzone.addEventListener(evt, function (e) {
+                        e.preventDefault();
+                        dropzone.classList.remove('border-[#b6252a]', 'bg-[#fdf2f2]/60');
+                    });
+                });
+                dropzone.addEventListener('drop', function (e) {
+                    const files = e.dataTransfer && e.dataTransfer.files;
+                    if (files && files.length > 0) {
+                        const dt = new DataTransfer();
+                        dt.items.add(files[0]);
+                        fileInput.files = dt.files;
+                        previewTicketPhoto(fileInput);
+                    }
+                });
+            }
+        })();
     </script>
 @endsection

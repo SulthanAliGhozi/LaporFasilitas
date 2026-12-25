@@ -320,6 +320,15 @@
                     currentMain.style.opacity = '0';
                     currentMain.style.transform = 'translateY(6px)';
                     currentMain.innerHTML = nextMain.innerHTML;
+                    currentMain.querySelectorAll('script').forEach(function (oldScript) {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(function (attr) {
+                            newScript.setAttribute(attr.name, attr.value);
+                        });
+                        newScript.textContent = oldScript.textContent;
+                        oldScript.replaceWith(newScript);
+                    });
+                    document.dispatchEvent(new CustomEvent('lf:navigated'));
                     requestAnimationFrame(function () {
                         currentMain.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
                         currentMain.style.opacity = '1';

@@ -17,13 +17,19 @@ class OpenRouterService
     {
         $categories = Category::orderBy('name')->get(['id', 'name', 'sla_hours', 'default_priority']);
         $locations = Location::orderBy('room_name')->get(['id', 'code', 'building', 'floor', 'room_name']);
-        $recentTickets = Ticket::where('user_id', $user->id)
+        $recentTickets = Ticket::query()
+            ->when(
+                $user->role === 'technician',
+                fn ($q) => $q->where('technician_id', $user->id),
+                fn ($q) => $q->where('user_id', $user->id)
+            )
             ->latest()
             ->limit(5)
             ->get(['ticket_code', 'title', 'status', 'technician_name']);
 
         $suggestedCategory = $this->matchCategory($question, $categories);
-        $suggestedTicket = $this->buildSuggestedTicket($question, $suggestedCategory);
+        $suggestedLocation = $this->matchLocation($question, $locations);
+        $suggestedTicket = $this->buildSuggestedTicket($question, $suggestedCategory, $suggestedLocation);
 
         $apiKey = config('services.openrouter.api_key');
         if (blank($apiKey)) {
@@ -104,10 +110,36 @@ class OpenRouterService
         return null;
     }
 
-    protected function buildSuggestedTicket(string $question, ?Category $category): ?array
+    protected function matchLocation(string $question, $locations): ?Location
     {
         $q = Str::lower($question);
-        $looksLikeIssue = $category !== null || Str::contains($q, ['rusak', 'mati', 'bocor', 'error', 'putus', 'lapor', 'pecah', 'panas']);
+        foreach ($locations as $loc) {
+            $roomLower = Str::lower($loc->room_name);
+            $codeLower = Str::lower($loc->code);
+            if (str_contains($q, $roomLower) || str_contains($q, $codeLower)) {
+                return $loc;
+            }
+            if (preg_match('/\(([^)]+)\)/', $loc->room_name, $m)) {
+                $shortTag = Str::lower(trim($m[1]));
+                if (strlen($shortTag) >= 2 && preg_match('/\b' . preg_quote($shortTag, '/') . '\b/i', $q)) {
+                    return $loc;
+                }
+            }
+            foreach (explode(' ', $roomLower) as $word) {
+                $clean = trim($word, '()+,.-');
+                if (strlen($clean) >= 4 && ! in_array($clean, ['ruang', 'lantai', 'gedung', 'fit', 'lab'], true) && str_contains($q, $clean)) {
+                    return $loc;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    protected function buildSuggestedTicket(string $question, ?Category $category, ?Location $location = null): ?array
+    {
+        $q = Str::lower($question);
+        $looksLikeIssue = $category !== null || $location !== null || Str::contains($q, ['rusak', 'mati', 'bocor', 'error', 'putus', 'lapor', 'pecah', 'panas', 'menetes', 'mampet']);
         if (! $looksLikeIssue) {
             return null;
         }
@@ -115,6 +147,8 @@ class OpenRouterService
         return [
             'category_id' => $category?->id,
             'category_name' => $category?->name,
+            'location_id' => $location?->id,
+            'location_name' => $location?->room_name,
             'title' => Str::limit(trim($question), 100),
             'description' => trim($question),
         ];
@@ -124,9 +158,9 @@ class OpenRouterService
     {
         $q = Str::lower($question);
 
-        if (Str::contains($q, ['status', 'tiket saya', 'laporanku', 'progres'])) {
+        if (Str::contains($q, ['status', 'tiket', 'laporanku', 'progres', 'tugas'])) {
             if ($recentTickets->isEmpty()) {
-                return 'Saat ini kamu belum memiliki tiket laporan. Kamu bisa langsung klik tombol "Buat Laporan" untuk mengirim aduan fasilitas.';
+                return 'Saat ini belum ada tiket yang tercatat di akunmu. Kamu bisa klik tombol "Buat Laporan" untuk mengirim aduan fasilitas.';
             }
 
             $lines = $recentTickets->map(fn ($t) => "• {$t->ticket_code} ({$t->status}) — {$t->title}")->implode("\n");
@@ -135,8 +169,8 @@ class OpenRouterService
         }
 
         if ($category) {
-            return "Masalah tersebut termasuk kategori **{$category->name}** dengan target SLA penanganan **{$category->sla_hours} jam**. "
-                . "Pastikan area sekitar aman, lalu klik tombol **Buat Tiket dari Chat Ini** di bawah agar teknisi bisa segera ditugaskan.";
+            return "Masalah tersebut termasuk kategori {$category->name} dengan target SLA penanganan {$category->sla_hours} jam. "
+                . "Pastikan area sekitar aman, lalu klik tombol \"Buat Tiket dari Chat Ini\" di bawah agar teknisi bisa segera ditugaskan.";
         }
 
         $slaSummary = $categories->map(fn ($c) => "{$c->name} ({$c->sla_hours} jam)")->implode(', ');
