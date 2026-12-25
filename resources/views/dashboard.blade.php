@@ -21,36 +21,36 @@
 
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Ringkasan Laporan</h1>
-            <p class="mt-0.5 text-sm text-slate-500">Pantau status aduan fasilitas dan buat laporan baru dengan cepat.</p>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Ringkasan Laporan</h1>
+            <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Pantau status aduan fasilitas dan buat laporan baru dengan cepat.</p>
         </div>
         <a
             href="{{ route('tickets.index') }}"
-            class="rounded-xl border border-slate-200 hover:bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 transition"
+            class="rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 transition"
         >
             Lihat Semua Tiket
         </a>
     </div>
 
-    {{-- Baris Atas: Kartu Akses Cepat Kategori (ala Quick Access di Referensi UI) --}}
+    {{-- Baris Atas: Kartu Akses Cepat Kategori --}}
     <div class="mt-6">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lapor Cepat per Kategori</p>
         <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5">
             @foreach ($byCategory as $cat)
                 <a
                     href="{{ route('tickets.create', ['category_id' => $cat['id']]) }}"
-                    class="group rounded-2xl border border-slate-200/80 bg-white p-4 hover:border-[#b6252a]/40 hover:shadow-md transition"
+                    class="group rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/70 p-4 hover:border-[#b6252a]/40 hover:shadow-md transition"
                 >
                     <div class="flex items-center justify-between">
-                        <span class="w-9 h-9 rounded-xl bg-[#fdf2f2] text-[#b6252a] flex items-center justify-center text-xs font-bold group-hover:bg-[#b6252a] group-hover:text-white transition">
+                        <span class="w-9 h-9 rounded-xl bg-[#fdf2f2] dark:bg-[#b6252a]/20 text-[#b6252a] dark:text-red-300 flex items-center justify-center text-xs font-bold group-hover:bg-[#b6252a] group-hover:text-white transition">
                             {{ strtoupper(substr($cat['name'], 0, 2)) }}
                         </span>
                         <span class="text-[11px] font-medium text-slate-400">SLA {{ $cat['sla_hours'] }}j</span>
                     </div>
-                    <p class="mt-3 text-sm font-semibold text-slate-800 group-hover:text-[#b6252a] transition line-clamp-1">
+                    <p class="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-[#b6252a] dark:group-hover:text-red-300 transition line-clamp-1">
                         {{ $cat['name'] }}
                     </p>
-                    <p class="mt-0.5 text-xs text-slate-500">
+                    <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                         {{ $cat['tickets_count'] ?? 0 }} laporan kamu
                     </p>
                 </a>
@@ -61,9 +61,9 @@
     {{-- Grid Utama: Tabel Tiket Terbaru (Kiri) + Widget Donut & Statistik (Kanan) --}}
     <div class="mt-7 grid grid-cols-1 xl:grid-cols-12 gap-6">
         {{-- Kiri: Tabel Tiket Terbaru --}}
-        <div class="xl:col-span-8 rounded-2xl border border-slate-200/80 bg-white p-5">
+        <div class="xl:col-span-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/70 p-5">
             <div class="flex items-center justify-between">
-                <h2 class="text-base font-bold text-slate-900">Tiket Terbaru Saya</h2>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Tiket Terbaru Saya</h2>
                 <span class="text-xs text-slate-400">5 laporan terakhir</span>
             </div>
 
@@ -85,22 +85,22 @@
                                 <th class="pb-3">Batas SLA</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 text-sm">
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm">
                             @foreach ($recentTickets as $ticket)
                                 @php
                                     $badge = $statusLabels[$ticket['status']] ?? ['label' => $ticket['status'], 'class' => 'bg-slate-100 text-slate-700 border-slate-200'];
                                 @endphp
-                                <tr class="hover:bg-slate-50/70 transition">
-                                    <td class="py-3.5 pr-4 whitespace-nowrap font-semibold text-[#b6252a]">
+                                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800 transition">
+                                    <td class="py-3.5 pr-4 whitespace-nowrap font-semibold text-[#b6252a] dark:text-red-400">
                                         <a href="{{ route('tickets.show', $ticket['ticket_code']) }}" class="hover:underline">
                                             {{ $ticket['ticket_code'] }}
                                         </a>
                                     </td>
                                     <td class="py-3.5 pr-4">
-                                        <a href="{{ route('tickets.show', $ticket['ticket_code']) }}" class="font-medium text-slate-800 hover:text-[#b6252a] line-clamp-1">
+                                        <a href="{{ route('tickets.show', $ticket['ticket_code']) }}" class="font-medium text-slate-800 dark:text-slate-100 hover:text-[#b6252a] dark:hover:text-red-300 line-clamp-1">
                                             {{ $ticket['title'] }}
                                         </a>
-                                        <p class="text-xs text-slate-500">
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">
                                             {{ $ticket['location']['building'] ?? '-' }} · {{ $ticket['location']['room_name'] ?? '-' }}
                                         </p>
                                     </td>
@@ -125,18 +125,18 @@
             @endif
         </div>
 
-        {{-- Kanan: Donut Persentase & Ringkasan Status ala Referensi Gambar 1 --}}
+        {{-- Kanan: Donut Persentase & Ringkasan Status --}}
         <div class="xl:col-span-4 space-y-5">
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5">
+            <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/70 p-5">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-base font-bold text-slate-900">Tingkat Selesai</h2>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Tingkat Selesai</h2>
                     <span class="text-xs text-slate-400">Total {{ $total }} tiket</span>
                 </div>
 
                 <div class="mt-5 flex items-center justify-center">
                     <div class="relative w-36 h-36">
                         <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#f1f5f9" stroke-width="3.2" />
+                            <circle cx="18" cy="18" r="15.915" fill="none" stroke="currentColor" class="text-slate-100 dark:text-slate-700" stroke-width="3.2" />
                             <circle
                                 cx="18"
                                 cy="18"
@@ -149,7 +149,7 @@
                             />
                         </svg>
                         <div class="absolute inset-0 flex flex-col items-center justify-center">
-                            <span class="text-2xl font-bold text-slate-900">{{ $resolvedRate }}%</span>
+                            <span class="text-2xl font-bold text-slate-900 dark:text-white">{{ $resolvedRate }}%</span>
                             <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Selesai</span>
                         </div>
                     </div>
@@ -157,31 +157,31 @@
 
                 <div class="mt-6 space-y-3 text-sm">
                     <div>
-                        <div class="flex justify-between text-xs font-medium text-slate-600">
+                        <div class="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
                             <span>Tiket Masuk (Open)</span>
                             <span>{{ $open }}</span>
                         </div>
-                        <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
                             <div class="h-full rounded-full bg-amber-500" style="width: {{ $total > 0 ? round(($open / $total) * 100) : 0 }}%"></div>
                         </div>
                     </div>
 
                     <div>
-                        <div class="flex justify-between text-xs font-medium text-slate-600">
+                        <div class="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
                             <span>Sedang Ditangani</span>
                             <span>{{ $inProgress }}</span>
                         </div>
-                        <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
                             <div class="h-full rounded-full bg-sky-500" style="width: {{ $total > 0 ? round(($inProgress / $total) * 100) : 0 }}%"></div>
                         </div>
                     </div>
 
                     <div>
-                        <div class="flex justify-between text-xs font-medium text-slate-600">
+                        <div class="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
                             <span>Selesai Diperbaiki</span>
                             <span>{{ $resolved }}</span>
                         </div>
-                        <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
                             <div class="h-full rounded-full bg-emerald-500" style="width: {{ $total > 0 ? round(($resolved / $total) * 100) : 0 }}%"></div>
                         </div>
                     </div>
