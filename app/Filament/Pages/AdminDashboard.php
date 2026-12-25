@@ -10,7 +10,12 @@ class AdminDashboard extends BaseDashboard
 {
     protected string $view = 'filament.pages.admin-dashboard';
 
-    protected static ?string $title = 'Dashboard Admin';
+    protected static ?string $title = 'Dashboard';
+
+    public function getHeading(): string
+    {
+        return '';
+    }
 
     public function getWidgets(): array
     {
