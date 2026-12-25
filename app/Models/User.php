@@ -21,6 +21,26 @@ class User extends Authenticatable implements FilamentUser
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected static function booted(): void
+    {
+        static::saved(function (User $user): void {
+            if ($user->role !== 'technician') {
+                return;
+            }
+
+            $specialty = trim(str_replace('Teknisi — ', '', (string) ($user->unit_name ?? '')));
+            Technician::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'name' => $user->name,
+                    'specialty' => $specialty !== '' ? $specialty : 'Teknisi Umum',
+                    'phone' => $user->phone,
+                    'is_active' => true,
+                ]
+            );
+        });
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->role === 'admin';
