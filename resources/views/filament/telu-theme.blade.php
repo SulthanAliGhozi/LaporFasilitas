@@ -18,7 +18,14 @@
 </script>
 
 <style>
-    /* Layout 1:1 dengan Dashboard Pelapor */
+    :root {
+        --lf-admin-canvas: #ffffff;
+    }
+
+    html.dark {
+        --lf-admin-canvas: #1a1a1d;
+    }
+
     html {
         scroll-behavior: smooth;
     }
@@ -50,12 +57,8 @@
 
     /* Sidebar Maroon Tel-U */
     .fi-sidebar {
-        background: linear-gradient(180deg, #b6252a 0%, #8f1a1e 100%) !important;
+        background: transparent !important;
         border-right: none !important;
-    }
-
-    html.dark .fi-sidebar {
-        background: linear-gradient(180deg, #9e1c21 0%, #6f1216 100%) !important;
     }
 
     .fi-sidebar-header {
@@ -63,7 +66,7 @@
     }
 
     .fi-sidebar-nav {
-        padding: 1.25rem 1rem 0.75rem !important;
+        padding: 1rem 0 0.75rem 0.75rem !important;
     }
 
     .fi-sidebar-group-label,
@@ -72,7 +75,6 @@
         color: rgba(255, 255, 255, 0.88) !important;
     }
 
-    /* Samakan ukuran icon & font dengan Dashboard User */
     .fi-sidebar-item-icon {
         width: 1rem !important;
         height: 1rem !important;
@@ -89,13 +91,13 @@
         border-radius: 0.75rem !important;
         padding: 0.625rem 1rem !important;
         gap: 0.75rem !important;
+        margin-right: 1rem !important;
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
-    /* Fix kontras hover agar teks & ikon tetap putih tajam */
     .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-btn:hover,
     .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-button:hover {
-        background-color: rgba(0, 0, 0, 0.2) !important;
+        background-color: rgba(0, 0, 0, 0.18) !important;
         transform: translateX(3px) !important;
     }
 
@@ -106,37 +108,77 @@
         color: #ffffff !important;
     }
 
-    .fi-sidebar-item.fi-active .fi-sidebar-item-btn,
-    .fi-sidebar-item.fi-active .fi-sidebar-item-button,
-    .fi-sidebar-item-active .fi-sidebar-item-button {
-        background-color: #ffffff !important;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12) !important;
+    /* Connected Inverted-Curve Active Tab (ala SentinelSoftware) */
+    @media (min-width: 1024px) {
+        .fi-sidebar-item.fi-active .fi-sidebar-item-btn,
+        .fi-sidebar-item.fi-active .fi-sidebar-item-button {
+            position: relative !important;
+            background-color: var(--lf-admin-canvas) !important;
+            border-radius: 9999px 0 0 9999px !important;
+            margin-right: 0 !important;
+            padding-right: 1.5rem !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+        }
+
+        .fi-sidebar-item.fi-active .fi-sidebar-item-btn::before,
+        .fi-sidebar-item.fi-active .fi-sidebar-item-button::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -18px;
+            width: 18px;
+            height: 18px;
+            background: radial-gradient(circle at 0 0, transparent 18px, var(--lf-admin-canvas) 18.5px);
+            pointer-events: none;
+        }
+
+        .fi-sidebar-item.fi-active .fi-sidebar-item-btn::after,
+        .fi-sidebar-item.fi-active .fi-sidebar-item-button::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            bottom: -18px;
+            width: 18px;
+            height: 18px;
+            background: radial-gradient(circle at 0 100%, transparent 18px, var(--lf-admin-canvas) 18.5px);
+            pointer-events: none;
+        }
     }
 
     .fi-sidebar-item.fi-active .fi-sidebar-item-label,
-    .fi-sidebar-item.fi-active .fi-sidebar-item-icon,
-    .fi-sidebar-item-active .fi-sidebar-item-label,
-    .fi-sidebar-item-active .fi-sidebar-item-icon {
+    .fi-sidebar-item.fi-active .fi-sidebar-item-icon {
         color: #b6252a !important;
         font-weight: 600 !important;
     }
 
+    html.dark .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+    html.dark .fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+        color: #ffffff !important;
+    }
+
     @media (min-width: 1024px) {
         .fi-body {
-            max-width: 1440px !important;
-            margin: 0 auto !important;
-            padding: 1rem !important;
+            max-width: 1410px !important;
+            margin: 1rem auto !important;
+            padding: 0.75rem !important;
+            border-radius: 1.5rem !important;
+            background: linear-gradient(180deg, #b6252a 0%, #8f1a1e 100%) !important;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.14) !important;
             position: relative !important;
+            min-height: calc(100vh - 2rem) !important;
+        }
+
+        html.dark .fi-body {
+            background: linear-gradient(180deg, #9e1c21 0%, #6f1216 100%) !important;
         }
 
         .fi-sidebar {
             position: fixed !important;
-            top: 1rem !important;
-            left: max(1rem, calc((100vw - 1440px) / 2 + 1rem)) !important;
-            width: 16rem !important;
-            height: calc(100vh - 2rem) !important;
-            border-radius: 1.5rem !important;
-            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14) !important;
+            top: 1.75rem !important;
+            left: max(1.75rem, calc((100vw - 1410px) / 2 + 0.75rem)) !important;
+            width: 15.25rem !important;
+            height: calc(100vh - 3.5rem) !important;
             z-index: 40 !important;
             display: flex !important;
             flex-direction: column !important;
@@ -144,8 +186,8 @@
         }
 
         .fi-topbar-ctn {
-            margin-left: 17rem !important;
-            width: calc(100% - 17rem) !important;
+            margin-left: 15.25rem !important;
+            width: calc(100% - 15.25rem) !important;
             box-sizing: border-box !important;
             border-radius: 1.5rem 1.5rem 0 0 !important;
             box-shadow: none !important;
@@ -163,11 +205,11 @@
         }
 
         .fi-layout {
-            margin-left: 17rem !important;
-            width: calc(100% - 17rem) !important;
+            margin-left: 15.25rem !important;
+            width: calc(100% - 15.25rem) !important;
             box-sizing: border-box !important;
             padding: 0 !important;
-            min-height: calc(100vh - 6.5rem) !important;
+            min-height: calc(100vh - 7.5rem) !important;
         }
 
         .fi-main-ctn {
@@ -182,17 +224,13 @@
     }
 
     /* Light Mode Palette */
-    html:not(.dark) body,
-    html:not(.dark) .fi-body {
+    html:not(.dark) body {
         background-color: #f4f5f7 !important;
         color: #0f172a !important;
     }
 
     html:not(.dark) .fi-topbar-ctn {
         background: #ffffff !important;
-        border-top: 1px solid rgba(226, 232, 240, 0.8) !important;
-        border-left: 1px solid rgba(226, 232, 240, 0.8) !important;
-        border-right: 1px solid rgba(226, 232, 240, 0.8) !important;
     }
 
     html:not(.dark) .fi-topbar {
@@ -200,11 +238,7 @@
     }
 
     html:not(.dark) .fi-main-ctn {
-        background-color: #fcfcfd !important;
-        border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
-        border-left: 1px solid rgba(226, 232, 240, 0.8) !important;
-        border-right: 1px solid rgba(226, 232, 240, 0.8) !important;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+        background-color: #ffffff !important;
     }
 
     html:not(.dark) .lf-card,
@@ -226,18 +260,14 @@
     html:not(.dark) .lf-search-input { background-color: #f1f5f9; color: #334155; }
     html:not(.dark) .lf-dropdown { background: #ffffff; border: 1px solid #e2e8f0; }
 
-    /* Warm Charcoal Dark Mode (harmonis dengan Tel-U Maroon) */
-    html.dark body,
-    html.dark .fi-body {
+    /* Warm Charcoal Dark Mode */
+    html.dark body {
         background-color: #121214 !important;
         color: #f4f4f5 !important;
     }
 
     html.dark .fi-topbar-ctn {
         background: #1a1a1d !important;
-        border-top: 1px solid #2a2a30 !important;
-        border-left: 1px solid #2a2a30 !important;
-        border-right: 1px solid #2a2a30 !important;
     }
 
     html.dark .fi-topbar {
@@ -246,9 +276,6 @@
 
     html.dark .fi-main-ctn {
         background-color: #1a1a1d !important;
-        border-bottom: 1px solid #2a2a30 !important;
-        border-left: 1px solid #2a2a30 !important;
-        border-right: 1px solid #2a2a30 !important;
     }
 
     html.dark .lf-card,
@@ -259,19 +286,6 @@
         border: 1px solid #2e2e34 !important;
         border-radius: 1rem !important;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
-    }
-
-    html.dark .fi-sidebar-item.fi-active .fi-sidebar-item-btn,
-    html.dark .fi-sidebar-item.fi-active .fi-sidebar-item-button,
-    html.dark .fi-sidebar-item-active .fi-sidebar-item-button {
-        background-color: #1a1a1d !important;
-    }
-
-    html.dark .fi-sidebar-item.fi-active .fi-sidebar-item-label,
-    html.dark .fi-sidebar-item.fi-active .fi-sidebar-item-icon,
-    html.dark .fi-sidebar-item-active .fi-sidebar-item-label,
-    html.dark .fi-sidebar-item-active .fi-sidebar-item-icon {
-        color: #ffffff !important;
     }
 
     html.dark .lf-title { color: #f4f4f5; }
