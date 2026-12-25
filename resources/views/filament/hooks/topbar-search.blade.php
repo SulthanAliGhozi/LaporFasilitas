@@ -4,9 +4,11 @@
     </svg>
     <input
         type="text"
-        name="search"
-        value="{{ request('search') }}"
+        name="tableSearch"
+        value="{{ request('tableSearch', request('search')) }}"
         placeholder="Cari kode atau judul tiket..."
-        style="width: 100%; border-radius: 9999px; background-color: #f1f5f9; border: 1px solid transparent; padding: 0.5rem 1rem 0.5rem 2.5rem; font-size: 0.875rem; color: #334155; outline: none;"
+        style="width: 100%; border-radius: 9999px; background-color: #f1f5f9; border: 1px solid transparent; padding: 0.5rem 1rem 0.5rem 2.5rem; font-size: 0.875rem; color: #334155; outline: none; transition: all 0.15s ease;"
+        onfocus="this.style.backgroundColor='#ffffff'; this.style.borderColor='#b6252a';"
+        onblur="this.style.backgroundColor='#f1f5f9'; this.style.borderColor='transparent';"
     >
 </form>

@@ -139,15 +139,61 @@
                         </svg>
                     </button>
 
-                    <a
-                        href="{{ route('notifications.index') }}"
-                        title="Notifikasi"
-                        class="w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition"
-                    >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-                        </svg>
-                    </a>
+                    {{-- Dropdown Lonceng Notifikasi --}}
+                    <div class="relative" id="notif-dropdown-wrapper">
+                        <button
+                            type="button"
+                            onclick="toggleNotifDropdown()"
+                            title="Notifikasi"
+                            class="relative w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition cursor-pointer"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+                            </svg>
+                            @if (($headerUnreadCount ?? 0) > 0)
+                                <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#ed1e28] text-white text-[10px] font-bold flex items-center justify-center">
+                                    {{ $headerUnreadCount }}
+                                </span>
+                            @endif
+                        </button>
+
+                        <div
+                            id="notif-dropdown-menu"
+                            class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl z-50 overflow-hidden"
+                        >
+                            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-900 dark:text-white">Notifikasi</span>
+                                <span class="text-[11px] font-semibold text-[#b6252a]">{{ $headerUnreadCount ?? 0 }} belum dibaca</span>
+                            </div>
+                            <div class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                                @forelse ($headerNotifications ?? [] as $notif)
+                                    <a
+                                        href="{{ route('notifications.open', ['id' => $notif['id'], 'code' => $notif['ticket_code'] ?? null]) }}"
+                                        class="block px-4 py-3 hover:bg-[#fdf2f2]/60 dark:hover:bg-slate-800 transition {{ empty($notif['is_read']) ? 'bg-[#fdf2f2]/30 dark:bg-[#b6252a]/10' : '' }}"
+                                    >
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 line-clamp-1">{{ $notif['title'] }}</span>
+                                            @if (empty($notif['is_read']))
+                                                <span class="w-2 h-2 rounded-full bg-[#ed1e28] shrink-0"></span>
+                                            @endif
+                                        </div>
+                                        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{{ $notif['message'] }}</p>
+                                        <span class="mt-1 block text-[10px] text-slate-400">{{ $notif['created_at_human'] ?? '' }}</span>
+                                    </a>
+                                @empty
+                                    <div class="px-4 py-8 text-center text-xs text-slate-400">
+                                        Belum ada notifikasi baru.
+                                    </div>
+                                @endforelse
+                            </div>
+                            <a
+                                href="{{ route('notifications.index') }}"
+                                class="block px-4 py-2.5 text-center text-xs font-semibold text-[#b6252a] bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                            >
+                                Lihat Semua Notifikasi →
+                            </a>
+                        </div>
+                    </div>
 
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-full bg-[#b6252a] text-white flex items-center justify-center text-xs font-bold">
@@ -195,6 +241,21 @@
             const isDark = document.documentElement.classList.toggle('dark');
             localStorage.setItem('lf_theme', isDark ? 'dark' : 'light');
         }
+
+        function toggleNotifDropdown() {
+            const menu = document.getElementById('notif-dropdown-menu');
+            if (menu) {
+                menu.classList.toggle('hidden');
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            const wrapper = document.getElementById('notif-dropdown-wrapper');
+            const menu = document.getElementById('notif-dropdown-menu');
+            if (wrapper && menu && !wrapper.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
     </script>
 </body>
 </html>

@@ -33,7 +33,7 @@
     </div>
 
     {{-- Baris Atas: Kartu Akses Cepat Kategori --}}
-    <div class="mt-6">
+    <div class="mt-6 lf-animate">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lapor Cepat per Kategori</p>
         <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5">
             @foreach ($byCategory as $cat)
@@ -59,7 +59,7 @@
     </div>
 
     {{-- Grid Utama: Tabel Tiket Terbaru (Kiri) + Widget Donut & Statistik (Kanan) --}}
-    <div class="mt-7 grid grid-cols-1 xl:grid-cols-12 gap-6">
+    <div class="mt-7 grid grid-cols-1 xl:grid-cols-12 gap-6 lf-animate" style="animation-delay: 80ms;">
         {{-- Kiri: Tabel Tiket Terbaru --}}
         <div class="xl:col-span-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/70 p-5">
             <div class="flex items-center justify-between">
