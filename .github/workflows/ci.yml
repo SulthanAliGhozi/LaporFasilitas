@@ -1,0 +1,61 @@
+name: LaporFasilitas CI
+
+on:
+  push:
+    branches: [main, "fitur/*", "fix/*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_sqlite, sqlite3, bcmath, sockets
+      - name: Install backend dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist
+      - name: Copy env & run backend tests
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+  frontend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_sqlite, sqlite3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install frontend dependencies & build assets
+        run: |
+          composer install --no-interaction --prefer-dist
+          npm ci
+          npm run build
+      - name: Copy env & run frontend tests
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+  notification-service-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Verify notification-service syntax
+        working-directory: notification-service
+        run: |
+          npm ci
+          node --check src/index.js

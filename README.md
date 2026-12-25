@@ -1,6 +1,6 @@
 # LaporFasilitas
 
-Sistem helpdesk dan pelacakan perbaikan fasilitas kampus berbasis web. Pelapor dapat mengirim aduan kerusakan beserta foto dan lokasi ruangan, memantau progres penanganan, serta memakai asisten chat untuk pengecekan awal dan cek status tiket. Pengelola mengelola tiket, penugasan teknisi, batas waktu penanganan (SLA), dan bukti penyelesaian lewat panel admin.
+Sistem helpdesk dan pelacakan perbaikan fasilitas kampus berbasis web untuk Gedung Selaru (Fakultas Ilmu Terapan). Pelapor dapat mengirim aduan kerusakan beserta foto dan lokasi ruangan, memantau progres penanganan, serta memakai Asisten AI untuk pengecekan awal dan mengubah keluhan langsung menjadi draf tiket. Teknisi memiliki portal khusus untuk mengerjakan tiket yang ditugaskan dan mengunggah foto bukti perbaikan, sementara Admin mengelola seluruh master data, SLA, dan penugasan lewat panel Filament.
 
 ---
 
@@ -15,27 +15,28 @@ Sistem helpdesk dan pelacakan perbaikan fasilitas kampus berbasis web. Pelapor d
 
 ---
 
-## Arsitektur Singkat
-
-Aplikasi dibagi menjadi layanan backend dan frontend yang terpisah:
+## Arsitektur Sistem
 
 | Bagian | Teknologi | Port | Letak di Repositori |
 |---|---|---|---|
-| **Frontend (Portal Pelapor)** | Laravel 12 · Blade · Tailwind CSS | `8000` | Root (`/`) |
-| **Backend (REST API & Admin Panel)** | Laravel 12 · Filament · REST API | `8001` | `backend/` |
+| **Frontend Portal (Pelapor & Teknisi)** | Laravel 12 · Blade · Tailwind CSS · SPA | `8000` | Root (`/`) |
+| **Panel Admin** | Laravel 12 · Filament v5 · ApexCharts | `8000/admin` | `app/Filament/` |
+| **Backend REST API** | Laravel 12 · Sanctum · JSON API | `8001` | `backend/` |
 | **Basis Data** | PostgreSQL | `5432` | `backend/database/` |
-| **Message Broker** | RabbitMQ *(tahap lanjut)* | — | — |
-| **Layanan AI** | OpenRouter API *(tahap lanjut)* | — | — |
+| **Message Broker & Consumer** | RabbitMQ · Node.js (`amqplib`) · Brevo | `5672` / `8002` | `notification-service/` & `docker-compose.yml` |
+| **Asisten AI** | OpenRouter API (dengan fallback lokal) | — | `backend/app/Services/OpenRouterService.php` |
+
+> Portal user (`/`) mengambil seluruh data secara penuh dari `backend/` (`http://127.0.0.1:8001/api`). Jika server backend mati, portal menampilkan halaman galat HTTP `502`.
 
 ---
 
 ## Cara Menjalankan
 
 ### Prasyarat
-- PHP `^8.3` dengan ekstensi `pdo_pgsql` dan `pgsql`
-- Composer `2.x`
+- PHP `^8.3` dengan ekstensi `pdo_pgsql`, `pgsql`, `bcmath`, dan `sockets`
+- Composer `2.x` & Node.js `20+`
 - PostgreSQL aktif di `127.0.0.1:5432`
-- Node.js & npm (untuk build aset Tailwind CSS)
+- Docker (opsional, untuk menjalankan RabbitMQ lokal)
 
 ### 1. Siapkan Database PostgreSQL
 
@@ -43,7 +44,7 @@ Aplikasi dibagi menjadi layanan backend dan frontend yang terpisah:
 psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE laporfasilitas;"
 ```
 
-### 2. Jalankan Backend (`backend/` — Port `8001`)
+### 2. Jalankan Backend API (`backend/` — Port `8001`)
 
 ```bash
 cd backend
@@ -54,58 +55,45 @@ php artisan migrate:fresh --seed
 php artisan serve --host=127.0.0.1 --port=8001
 ```
 
-### 3. Jalankan Frontend (Root — Port `8000`)
-
-Buka terminal baru di folder root proyek:
+### 3. Jalankan Frontend & Admin Panel (Root — Port `8000`)
 
 ```bash
 composer install
 npm install && npm run build
 cp .env.example .env
 php artisan key:generate
+php artisan storage:link
 php artisan serve --host=127.0.0.1 --port=8000
+```
+
+### 4. Jalankan RabbitMQ & Microservice Notifikasi *(Opsional)*
+
+```bash
+docker compose up -d rabbitmq
+cd notification-service
+npm install
+cp .env.example .env
+npm start
 ```
 
 ---
 
-## Berkas `.env` yang Perlu Disalin
+## Akun Uji Coba (Seeder)
 
-`.env` **tidak pernah ikut ter-commit**. Yang ada di repositori hanya `.env.example`.
-
-| Berkas | Disalin menjadi | Yang wajib diisi / dicek |
-|---|---|---|
-| `.env.example` | `.env` | `BACKEND_API_URL=http://127.0.0.1:8001` |
-| `backend/.env.example` | `backend/.env` | `DB_CONNECTION=pgsql`, `DB_DATABASE=laporfasilitas`, kredensial PostgreSQL |
-
----
-
-## Alamat Staging
-
-| | |
-|---|---|
-| Frontend | [ diisi menjelang Assessment 3 ] |
-| Backend | [ diisi menjelang Assessment 3 ] |
-
----
-
-## Titik Periksa
-
-Tandai dengan `git tag`, lalu `git push origin <tag>`.
-
-| Tag | Diminta setelah materi | Yang sudah harus berdiri | Status |
+| Peran | Email | Kata Sandi | Akses |
 |---|---|---|---|
-| `m1` | Authentication dan RBAC | Repositori, ERD, login, dua peran | [ ] |
-| `m2` | REST API dan integrasi frontend | CRUD lengkap, backend API terpisah | [ ] |
-| `m3` | Dasar microservices dan API eksternal | Satu integrasi API eksternal berjalan | [ ] |
-| `assessment-2` | — | Ditandai sebelum demo Assessment 2 | [ ] |
-| `assessment-3` | — | Ditandai sebelum demo Assessment 3 | [ ] |
+| **Admin** | `admin@laporfasilitas.test` | `password123` | `/admin` |
+| **Pelapor** | `ghozi@laporfasilitas.test` | `password123` | `/login` |
+| **Teknisi** | `pak.hendra@laporfasilitas.test` | `password123` | `/login` |
 
 ---
 
-## Yang Membatalkan Nilai
+## Pengujian Otomatis
 
-- Menyalin proyek kelompok lain, angkatan sebelumnya, atau repositori publik tanpa menyebutkan sumbernya
-- Seluruh commit berasal dari satu akun, sementara anggota lain tidak punya jejak sama sekali (untuk kerja tim)
-- Ada anggota yang sama sekali tidak menulis kode
-- Mengganti judul atau studi kasus tanpa persetujuan
-- Tidak hadir saat presentasi tanpa keterangan
+```bash
+# Test Frontend
+php artisan test
+
+# Test Backend API
+cd backend && php artisan test
+```
