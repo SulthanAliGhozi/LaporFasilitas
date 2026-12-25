@@ -8,6 +8,7 @@ use App\Models\Notification;
 use App\Models\Ticket;
 use App\Models\TicketLog;
 use App\Services\BrevoEmailService;
+use App\Services\RabbitMqPublisher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -165,6 +166,15 @@ class TicketController extends Controller
             return $created;
         });
 
+        app(RabbitMqPublisher::class)->publish('ticket.created', [
+            'ticket_code' => $ticket->ticket_code,
+            'title' => $ticket->title,
+            'status_label' => 'Tiket Masuk',
+            'to_email' => $request->user()->email,
+            'to_name' => $request->user()->name,
+            'note' => 'Laporan kamu sudah tercatat di sistem dan menunggu penugasan teknisi.',
+        ]);
+
         app(BrevoEmailService::class)->sendTicketNotification(
             toEmail: $request->user()->email,
             toName: $request->user()->name,
@@ -257,12 +267,23 @@ class TicketController extends Controller
         });
 
         if ($ticket->user) {
+            $statusLabel = $validated['status'] === 'resolved' ? 'Selesai Diperbaiki' : 'Sedang Dikerjakan';
+
+            app(RabbitMqPublisher::class)->publish('ticket.progress', [
+                'ticket_code' => $ticket->ticket_code,
+                'title' => $ticket->title,
+                'status_label' => $statusLabel,
+                'to_email' => $ticket->user->email,
+                'to_name' => $ticket->user->name,
+                'note' => "{$user->name}: {$validated['note']}",
+            ]);
+
             app(BrevoEmailService::class)->sendTicketNotification(
                 toEmail: $ticket->user->email,
                 toName: $ticket->user->name,
                 ticketCode: $ticket->ticket_code,
                 title: $ticket->title,
-                statusLabel: $validated['status'] === 'resolved' ? 'Selesai Diperbaiki' : 'Sedang Dikerjakan',
+                statusLabel: $statusLabel,
                 note: "{$user->name}: {$validated['note']}",
             );
         }
