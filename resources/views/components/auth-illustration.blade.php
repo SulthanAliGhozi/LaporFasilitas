@@ -17,7 +17,7 @@
     </video>
 
     {{-- Overlay halus untuk keterbacaan teks atas & bawah --}}
-    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/75"></div>
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/60 via-black/10 to-black/85"></div>
 
     {{-- Header Brand --}}
     <div class="relative z-10 flex items-center justify-between gap-3">

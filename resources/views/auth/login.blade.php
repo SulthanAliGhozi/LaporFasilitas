@@ -7,7 +7,7 @@
         <img src="{{ asset('images/logo-light.png') }}" alt="LaporFasilitas FIT" class="h-12 w-auto object-contain mb-5 dark:hidden">
         <img src="{{ asset('images/logo-dark.png') }}" alt="LaporFasilitas FIT" class="h-12 w-auto object-contain mb-5 hidden dark:block">
         <h2 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Selamat Datang</h2>
-        <p class="mt-1.5 text-sm text-slate-500 dark:text-zinc-400">Silakan masuk menggunakan akun pelapor atau teknisi kamu.</p>
+        <p class="mt-1.5 text-sm text-slate-500 dark:text-zinc-400">Silakan masuk menggunakan akun pelapor kamu.</p>
     </div>
 
     @if (session('status'))
@@ -86,9 +86,10 @@
             Belum punya akun?
             <a href="{{ route('register') }}" class="font-semibold text-[#b6252a] hover:underline">Daftar di sini</a>
         </p>
-        <p class="text-xs">
-            Pengelola fasilitas?
-            <a href="{{ url('/admin/login') }}" class="font-semibold text-slate-700 dark:text-zinc-200 hover:text-[#b6252a]">Masuk Panel Admin →</a>
+        <p class="text-xs flex items-center justify-center gap-3">
+            <a href="{{ url('/teknisi/login') }}" class="font-semibold text-slate-700 dark:text-zinc-200 hover:text-[#b6252a]">Panel Teknisi</a>
+            <span class="text-slate-300 dark:text-zinc-600">·</span>
+            <a href="{{ url('/admin/login') }}" class="font-semibold text-slate-700 dark:text-zinc-200 hover:text-[#b6252a]">Panel Admin</a>
         </p>
     </div>
 @endsection

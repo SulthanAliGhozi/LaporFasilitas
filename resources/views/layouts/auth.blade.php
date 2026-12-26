@@ -41,7 +41,7 @@
 
         {{-- Kanan: Panel Video Showcase --}}
         <div class="hidden lg:block lg:col-span-6">
-            <x-auth-illustration badge="Portal Pelapor & Teknisi" />
+            <x-auth-illustration badge="Portal Pelapor FIT" />
         </div>
     </div>
 </body>
