@@ -19,12 +19,6 @@
         @endif
     </div>
 
-    @if (session('status'))
-        <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700">
-            {{ session('status') }}
-        </div>
-    @endif
-
     <div class="mt-6 rounded-2xl border border-slate-200/80 dark:border-[#2e2e34] bg-white dark:bg-[#232327] flex flex-col overflow-hidden">
         <div id="chat-messages" class="p-5 space-y-4 max-h-[460px] overflow-y-auto scroll-smooth">
             @if (count($messages) === 0)

@@ -302,6 +302,10 @@
             }
 
             async function navigateSpa(url, pushState = true) {
+                const notifMenu = document.getElementById('notif-dropdown-menu');
+                if (notifMenu) {
+                    notifMenu.classList.add('hidden');
+                }
                 if (bar) {
                     bar.style.opacity = '1';
                     bar.style.width = '45%';
@@ -369,7 +373,11 @@
 
                 const targetUrl = new URL(link.href, window.location.origin);
                 if (targetUrl.origin !== window.location.origin) return;
-                if (targetUrl.pathname.startsWith('/admin') || targetUrl.pathname.startsWith('/notifications/') && targetUrl.pathname.includes('/open')) return;
+                if (
+                    targetUrl.pathname.startsWith('/admin')
+                    || targetUrl.pathname.startsWith('/teknisi')
+                    || (targetUrl.pathname.startsWith('/notifications/') && targetUrl.pathname.includes('/open'))
+                ) return;
 
                 e.preventDefault();
                 navigateSpa(targetUrl.href, true);

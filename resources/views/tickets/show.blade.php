@@ -6,10 +6,10 @@
     @php
         $isTechnician = (session('api_user.role') ?? 'reporter') === 'technician';
         $statusLabels = [
-            'open' => ['label' => 'Tiket Masuk', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
-            'in_progress' => ['label' => 'Sedang Ditangani', 'class' => 'bg-sky-50 text-sky-700 border-sky-200'],
-            'resolved' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
-            'rejected' => ['label' => 'Ditolak', 'class' => 'bg-red-50 text-red-700 border-red-200'],
+            'open' => ['label' => 'Tiket Masuk', 'class' => 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'],
+            'in_progress' => ['label' => 'Sedang Ditangani', 'class' => 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30'],
+            'resolved' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'],
+            'rejected' => ['label' => 'Ditolak', 'class' => 'bg-red-50 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30'],
         ];
         $badge = $statusLabels[$ticket['status'] ?? 'open'] ?? ['label' => $ticket['status'] ?? '-', 'class' => 'bg-slate-100 text-slate-700 border-slate-200'];
     @endphp
@@ -98,6 +98,9 @@
                                 <option value="in_progress" @selected(old('status', $ticket['status'] ?? '') === 'in_progress')>Sedang Dikerjakan</option>
                                 <option value="resolved" @selected(old('status', $ticket['status'] ?? '') === 'resolved')>Selesai Diperbaiki</option>
                             </select>
+                            @error('status')
+                                <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div>
@@ -150,7 +153,10 @@
                     <form method="POST" action="{{ route('tickets.comment', $ticket['ticket_code']) }}" class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-700 space-y-2.5">
                         @csrf
                         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Tambah Catatan / Tindak Lanjut</label>
-                        <textarea name="note" rows="2" required placeholder="Tambahkan info tambahan untuk petugas atau teknisi..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-[#b6252a] focus:outline-none"></textarea>
+                        <textarea name="note" rows="2" required placeholder="Tambahkan info tambahan untuk petugas atau teknisi..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-[#b6252a] focus:outline-none">{{ old('note') }}</textarea>
+                        @error('note')
+                            <p class="text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                        @enderror
                         <button type="submit" class="rounded-xl bg-slate-900 dark:bg-[#b6252a] hover:opacity-90 text-white text-xs font-semibold px-4 py-2 transition">
                             Kirim Catatan
                         </button>

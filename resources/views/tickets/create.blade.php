@@ -93,6 +93,7 @@
                         <option value="high" @selected(old('priority') === 'high')>Tinggi (Mengganggu aktivitas)</option>
                         <option value="critical" @selected(old('priority') === 'critical')>Kritis (Berbahaya / Darurat)</option>
                     </select>
+                    @error('priority') <p class="mt-1 text-xs text-[#ed1e28]">{{ $message }}</p> @enderror
                 </div>
 
                 <div>

@@ -35,7 +35,7 @@ class BackendApiService
         }
 
         if ($response->serverError()) {
-            abort(502, 'Layanan backend mengalami gangguan (HTTP ' . $response->status() . ').');
+            abort(502, 'Layanan backend mengalami gangguan (HTTP '.$response->status().').');
         }
 
         return $response;
