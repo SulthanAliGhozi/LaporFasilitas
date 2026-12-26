@@ -6,6 +6,7 @@ use App\Filament\Resources\Users\UserResource;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Support\Facades\Auth;
 
 class ViewUser extends ViewRecord
 {
@@ -15,7 +16,8 @@ class ViewUser extends ViewRecord
     {
         return [
             EditAction::make(),
-            DeleteAction::make(),
+            DeleteAction::make()
+                ->hidden(fn (): bool => $this->record->id === Auth::id()),
         ];
     }
 }

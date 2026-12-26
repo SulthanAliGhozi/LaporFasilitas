@@ -6,7 +6,6 @@ use App\Filament\Resources\Tickets\Pages\CreateTicket;
 use App\Filament\Resources\Tickets\Pages\EditTicket;
 use App\Filament\Resources\Tickets\Pages\ListTickets;
 use App\Filament\Resources\Tickets\Pages\ViewTicket;
-use App\Filament\Resources\Tickets\RelationManagers\LogsRelationManager;
 use App\Filament\Resources\Tickets\Schemas\TicketForm;
 use App\Filament\Resources\Tickets\Schemas\TicketInfolist;
 use App\Filament\Resources\Tickets\Tables\TicketsTable;
@@ -31,6 +30,23 @@ class TicketResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Ticket::whereIn('status', ['open', 'in_progress'])->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        $hasOverdue = Ticket::whereIn('status', ['open', 'in_progress'])
+            ->whereNotNull('due_at')
+            ->where('due_at', '<', now())
+            ->exists();
+
+        return $hasOverdue ? 'danger' : 'warning';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return TicketForm::configure($schema);
@@ -48,9 +64,7 @@ class TicketResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            LogsRelationManager::class,
-        ];
+        return [];
     }
 
     public static function getPages(): array

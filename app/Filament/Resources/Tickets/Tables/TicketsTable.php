@@ -23,6 +23,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class TicketsTable
 {
@@ -41,7 +42,7 @@ class TicketsTable
                     ->label('Keluhan')
                     ->searchable()
                     ->limit(40)
-                    ->description(fn (Ticket $record): string => ($record->location?->building ?? '-') . ' · ' . ($record->location?->room_name ?? '-')),
+                    ->description(fn (Ticket $record): string => ($record->location?->building ?? '-').' · '.($record->location?->room_name ?? '-')),
                 TextColumn::make('user.name')
                     ->label('Pelapor')
                     ->searchable()
@@ -148,10 +149,10 @@ class TicketsTable
     public static function tugaskanAction(): Action
     {
         return Action::make('tugaskan')
-            ->label('Tugaskan')
+            ->label(fn (Ticket $record): string => $record->status === 'in_progress' ? 'Ganti Teknisi' : 'Tugaskan')
             ->icon(Heroicon::OutlinedWrenchScrewdriver)
             ->color('info')
-            ->visible(fn (Ticket $record): bool => $record->status === 'open')
+            ->visible(fn (Ticket $record): bool => in_array($record->status, ['open', 'in_progress'], true))
             ->schema([
                 Select::make('technician_id')
                     ->label('Pilih Petugas / Teknisi')
@@ -163,6 +164,7 @@ class TicketsTable
                             $tech->user_id => "{$tech->name} — {$tech->specialty}",
                         ])
                         ->all())
+                    ->default(fn (Ticket $record): ?int => $record->technician_id)
                     ->searchable()
                     ->required(),
                 Textarea::make('note')
@@ -175,35 +177,37 @@ class TicketsTable
                 $tech = Technician::where('user_id', $data['technician_id'])->first();
                 $techDisplay = $tech ? "{$tech->name} ({$tech->specialty})" : 'Teknisi';
 
-                $record->update([
-                    'status' => 'in_progress',
-                    'technician_id' => $data['technician_id'],
-                    'technician_name' => $techDisplay,
-                ]);
-
-                TicketLog::create([
-                    'ticket_id' => $record->id,
-                    'user_id' => Auth::id(),
-                    'status_from' => $oldStatus,
-                    'status_to' => 'in_progress',
-                    'note' => "Ditugaskan ke {$techDisplay}. {$data['note']}",
-                ]);
-
-                Notification::create([
-                    'user_id' => $record->user_id,
-                    'ticket_id' => $record->id,
-                    'title' => "Tiket {$record->ticket_code} sedang ditangani",
-                    'message' => "{$techDisplay} ditugaskan untuk menangani laporan kamu.",
-                ]);
-
-                if ($tech?->user_id) {
-                    Notification::create([
-                        'user_id' => $tech->user_id,
-                        'ticket_id' => $record->id,
-                        'title' => "Tugas baru: {$record->ticket_code}",
-                        'message' => "Kamu ditugaskan menangani \"{$record->title}\". {$data['note']}",
+                DB::transaction(function () use ($record, $data, $oldStatus, $tech, $techDisplay): void {
+                    $record->update([
+                        'status' => 'in_progress',
+                        'technician_id' => $data['technician_id'],
+                        'technician_name' => $techDisplay,
                     ]);
-                }
+
+                    TicketLog::create([
+                        'ticket_id' => $record->id,
+                        'user_id' => Auth::id(),
+                        'status_from' => $oldStatus,
+                        'status_to' => 'in_progress',
+                        'note' => "Ditugaskan ke {$techDisplay}. {$data['note']}",
+                    ]);
+
+                    Notification::create([
+                        'user_id' => $record->user_id,
+                        'ticket_id' => $record->id,
+                        'title' => "Tiket {$record->ticket_code} sedang ditangani",
+                        'message' => "{$techDisplay} ditugaskan untuk menangani laporan kamu.",
+                    ]);
+
+                    if ($tech?->user_id) {
+                        Notification::create([
+                            'user_id' => $tech->user_id,
+                            'ticket_id' => $record->id,
+                            'title' => "Tugas baru: {$record->ticket_code}",
+                            'message' => "Kamu ditugaskan menangani \"{$record->title}\". {$data['note']}",
+                        ]);
+                    }
+                });
 
                 if ($record->user) {
                     app(BrevoEmailService::class)->sendTicketNotification(
@@ -213,6 +217,24 @@ class TicketsTable
                         title: $record->title,
                         statusLabel: 'Sedang Ditangani',
                         note: "Ditugaskan ke {$techDisplay}. {$data['note']}",
+                    );
+                }
+
+                $techUser = $tech?->user;
+                $reporterEmail = strtolower(trim((string) ($record->user?->email ?? '')));
+                $techEmail = strtolower(trim((string) ($techUser?->email ?? '')));
+                if ($techUser && $techEmail !== '' && $techUser->id !== $record->user_id && $techEmail !== $reporterEmail) {
+                    $locationLabel = trim(($record->location?->building ?? '-').' · '.($record->location?->room_name ?? '-'));
+                    $dueLabel = $record->due_at?->translatedFormat('d M Y, H:i') ?? '-';
+                    $reporterName = $record->user?->name ?? 'Pelapor';
+
+                    app(BrevoEmailService::class)->sendTicketNotification(
+                        toEmail: $techUser->email,
+                        toName: $techUser->name,
+                        ticketCode: $record->ticket_code,
+                        title: $record->title,
+                        statusLabel: 'Tugas Baru',
+                        note: "Kamu ditugaskan menangani laporan dari {$reporterName} di {$locationLabel} (Batas SLA: {$dueLabel}). Catatan admin: {$data['note']}",
                     );
                 }
 
@@ -239,31 +261,43 @@ class TicketsTable
                     ->label('Foto Bukti Perbaikan (Opsional)')
                     ->image()
                     ->disk('public')
-                    ->directory('ticket-evidences')
+                    ->directory('tickets/evidence')
                     ->maxSize(2048),
             ])
             ->action(function (Ticket $record, array $data): void {
                 $oldStatus = $record->status;
-                $record->update([
-                    'status' => 'resolved',
-                    'resolved_at' => now(),
-                ]);
 
-                TicketLog::create([
-                    'ticket_id' => $record->id,
-                    'user_id' => Auth::id(),
-                    'status_from' => $oldStatus,
-                    'status_to' => 'resolved',
-                    'note' => $data['note'],
-                    'evidence_path' => $data['evidence_path'] ?? null,
-                ]);
+                DB::transaction(function () use ($record, $data, $oldStatus): void {
+                    $record->update([
+                        'status' => 'resolved',
+                        'resolved_at' => now(),
+                    ]);
 
-                Notification::create([
-                    'user_id' => $record->user_id,
-                    'ticket_id' => $record->id,
-                    'title' => "Tiket {$record->ticket_code} selesai diperbaiki",
-                    'message' => $data['note'],
-                ]);
+                    TicketLog::create([
+                        'ticket_id' => $record->id,
+                        'user_id' => Auth::id(),
+                        'status_from' => $oldStatus,
+                        'status_to' => 'resolved',
+                        'note' => $data['note'],
+                        'evidence_path' => $data['evidence_path'] ?? null,
+                    ]);
+
+                    Notification::create([
+                        'user_id' => $record->user_id,
+                        'ticket_id' => $record->id,
+                        'title' => "Tiket {$record->ticket_code} selesai diperbaiki",
+                        'message' => $data['note'],
+                    ]);
+
+                    if ($record->technician_id && $record->technician_id !== Auth::id()) {
+                        Notification::create([
+                            'user_id' => $record->technician_id,
+                            'ticket_id' => $record->id,
+                            'title' => "Tiket {$record->ticket_code} ditutup admin",
+                            'message' => $data['note'],
+                        ]);
+                    }
+                });
 
                 if ($record->user) {
                     app(BrevoEmailService::class)->sendTicketNotification(
@@ -298,24 +332,27 @@ class TicketsTable
             ])
             ->action(function (Ticket $record, array $data): void {
                 $oldStatus = $record->status;
-                $record->update([
-                    'status' => 'rejected',
-                ]);
 
-                TicketLog::create([
-                    'ticket_id' => $record->id,
-                    'user_id' => Auth::id(),
-                    'status_from' => $oldStatus,
-                    'status_to' => 'rejected',
-                    'note' => $data['note'],
-                ]);
+                DB::transaction(function () use ($record, $data, $oldStatus): void {
+                    $record->update([
+                        'status' => 'rejected',
+                    ]);
 
-                Notification::create([
-                    'user_id' => $record->user_id,
-                    'ticket_id' => $record->id,
-                    'title' => "Tiket {$record->ticket_code} ditolak",
-                    'message' => $data['note'],
-                ]);
+                    TicketLog::create([
+                        'ticket_id' => $record->id,
+                        'user_id' => Auth::id(),
+                        'status_from' => $oldStatus,
+                        'status_to' => 'rejected',
+                        'note' => $data['note'],
+                    ]);
+
+                    Notification::create([
+                        'user_id' => $record->user_id,
+                        'ticket_id' => $record->id,
+                        'title' => "Tiket {$record->ticket_code} ditolak",
+                        'message' => $data['note'],
+                    ]);
+                });
 
                 if ($record->user) {
                     app(BrevoEmailService::class)->sendTicketNotification(

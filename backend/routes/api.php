@@ -15,12 +15,12 @@ Route::get('/health', function () {
 });
 
 Route::prefix('auth')->group(function () {
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth-register');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
-        Route::match(['put', 'post'], '/profile', [AuthController::class, 'updateProfile']);
+        Route::match(['put', 'post'], '/profile', [AuthController::class, 'updateProfile'])->middleware('throttle:api-writes');
         Route::post('/logout', [AuthController::class, 'logout']);
     });
 });
@@ -31,16 +31,16 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/dashboard/summary', [TicketController::class, 'summary']);
     Route::get('/tickets', [TicketController::class, 'index']);
-    Route::post('/tickets', [TicketController::class, 'store']);
+    Route::post('/tickets', [TicketController::class, 'store'])->middleware('throttle:api-writes');
     Route::get('/tickets/{ticket_code}', [TicketController::class, 'show']);
-    Route::post('/tickets/{ticket_code}/progress', [TicketController::class, 'updateProgress']);
-    Route::post('/tickets/{ticket_code}/comment', [TicketController::class, 'addComment']);
+    Route::post('/tickets/{ticket_code}/progress', [TicketController::class, 'updateProgress'])->middleware('throttle:api-writes');
+    Route::post('/tickets/{ticket_code}/comment', [TicketController::class, 'addComment'])->middleware('throttle:api-writes');
 
     Route::get('/notifications', [NotificationController::class, 'index']);
-    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead'])->whereNumber('id');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
 
     Route::get('/chat', [ChatController::class, 'index']);
-    Route::post('/chat', [ChatController::class, 'send']);
+    Route::post('/chat', [ChatController::class, 'send'])->middleware('throttle:ai-chat');
     Route::delete('/chat', [ChatController::class, 'clear']);
 });

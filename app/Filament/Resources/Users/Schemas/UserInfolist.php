@@ -24,7 +24,7 @@ class UserInfolist
                             ->disk('public')
                             ->circular()
                             ->imageSize(72)
-                            ->defaultImageUrl(fn (User $record): string => 'https://ui-avatars.com/api/?name=' . urlencode((string) $record->name) . '&background=b6252a&color=ffffff&size=200'),
+                            ->defaultImageUrl(fn (User $record): string => 'https://ui-avatars.com/api/?name='.urlencode((string) $record->name).'&background=b6252a&color=ffffff&size=200'),
                         TextEntry::make('name')
                             ->label('Nama Lengkap')
                             ->weight('bold'),
@@ -59,8 +59,8 @@ class UserInfolist
                         TextEntry::make('tickets_count')
                             ->label(fn (User $record): string => $record->role === 'technician' ? 'Total Tugas Ditangani' : 'Total Laporan Dikirim')
                             ->state(fn (User $record): string => $record->role === 'technician'
-                                ? $record->assignedTickets()->count() . ' tugas'
-                                : $record->tickets()->count() . ' laporan')
+                                ? $record->assignedTickets()->count().' tugas'
+                                : $record->tickets()->count().' laporan')
                             ->badge()
                             ->color('gray'),
                         TextEntry::make('created_at')

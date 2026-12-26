@@ -82,7 +82,9 @@ class TicketInfolist
                             ->label('Gedung'),
                         TextEntry::make('location.room_name')
                             ->label('Ruangan')
-                            ->formatStateUsing(fn ($state, Ticket $record): string => "{$state} ({$record->location?->floor})"),
+                            ->formatStateUsing(fn ($state, Ticket $record): string => filled($record->location?->floor)
+                                ? "{$state} ({$record->location->floor})"
+                                : (string) $state),
                         TextEntry::make('title')
                             ->label('Judul Keluhan')
                             ->weight('bold')

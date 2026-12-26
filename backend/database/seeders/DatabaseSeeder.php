@@ -166,7 +166,7 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password123'),
                 'role' => 'technician',
                 'phone' => $item['phone'],
-                'unit_name' => 'Teknisi — ' . $item['specialty'],
+                'unit_name' => 'Teknisi — '.$item['specialty'],
                 'avatar_path' => $this->ensureAvatar($item['file'], $item['initials'], $item['color']),
             ]);
 
@@ -412,14 +412,14 @@ class DatabaseSeeder extends Seeder
         // Contoh riwayat chat awal di Asisten AI
         ChatMessage::create([
             'user_id' => $ghozi->id,
-            'session_id' => 'user-' . $ghozi->id,
+            'session_id' => 'user-'.$ghozi->id,
             'sender' => 'user',
             'message' => 'Berapa lama target SLA perbaikan AC di Gedung Selaru?',
             'created_at' => now()->subMinutes(20),
         ]);
         ChatMessage::create([
             'user_id' => $ghozi->id,
-            'session_id' => 'user-' . $ghozi->id,
+            'session_id' => 'user-'.$ghozi->id,
             'sender' => 'assistant',
             'message' => 'Target SLA untuk kategori AC & Ventilasi adalah 12 jam sejak laporan masuk. Jika ada AC yang menetes di atas perangkat komputer, segera matikan unit dari remote dan buat tiket agar teknisi HVAC dapat menanganinya.',
             'created_at' => now()->subMinutes(19),

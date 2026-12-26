@@ -33,13 +33,31 @@ class Ticket extends Model
     protected static function booted(): void
     {
         static::saving(function (Ticket $ticket): void {
-            if ($ticket->technician_id && ($ticket->isDirty('technician_id') || blank($ticket->technician_name))) {
+            if (! $ticket->technician_id) {
+                if ($ticket->isDirty('technician_id')) {
+                    $ticket->technician_name = null;
+                }
+            } elseif ($ticket->isDirty('technician_id') || blank($ticket->technician_name)) {
                 $tech = Technician::where('user_id', $ticket->technician_id)->first();
                 if ($tech) {
                     $ticket->technician_name = "{$tech->name} ({$tech->specialty})";
                 } elseif ($user = User::find($ticket->technician_id)) {
                     $ticket->technician_name = $user->name;
                 }
+            }
+
+            if ($ticket->category_id && (blank($ticket->due_at) || ($ticket->isDirty('category_id') && ! $ticket->isDirty('due_at')))) {
+                $category = Category::find($ticket->category_id);
+                if ($category) {
+                    $baseTime = $ticket->created_at ?? now();
+                    $ticket->due_at = $baseTime->copy()->addHours($category->sla_hours);
+                }
+            }
+
+            if ($ticket->status === 'resolved' && blank($ticket->resolved_at)) {
+                $ticket->resolved_at = now();
+            } elseif ($ticket->status !== 'resolved' && $ticket->isDirty('status')) {
+                $ticket->resolved_at = null;
             }
         });
     }
