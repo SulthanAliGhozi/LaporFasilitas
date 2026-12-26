@@ -27,10 +27,12 @@
             <div>
                 <label for="phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">No. HP / WhatsApp</label>
                 <input id="phone" name="phone" type="text" value="{{ old('phone') }}" placeholder="0812..." class="mt-1 w-full rounded-2xl border border-slate-200/80 dark:border-[#34343c] bg-slate-100/80 dark:bg-[#232327] px-4 py-2.5 text-sm text-slate-800 dark:text-zinc-100 focus:bg-white dark:focus:bg-[#1a1a1d] focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20 transition">
+                @error('phone') <p class="mt-1 text-xs text-[#ed1e28]">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="unit_name" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Prodi / Unit</label>
                 <input id="unit_name" name="unit_name" type="text" value="{{ old('unit_name') }}" placeholder="D3 RPLA" class="mt-1 w-full rounded-2xl border border-slate-200/80 dark:border-[#34343c] bg-slate-100/80 dark:bg-[#232327] px-4 py-2.5 text-sm text-slate-800 dark:text-zinc-100 focus:bg-white dark:focus:bg-[#1a1a1d] focus:border-[#b6252a] focus:outline-none focus:ring-2 focus:ring-[#b6252a]/20 transition">
+                @error('unit_name') <p class="mt-1 text-xs text-[#ed1e28]">{{ $message }}</p> @enderror
             </div>
         </div>
 

@@ -14,10 +14,10 @@
         $isTechnician = (session('api_user.role') ?? 'reporter') === 'technician';
 
         $statusLabels = [
-            'open' => ['label' => 'Tiket Masuk', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
-            'in_progress' => ['label' => 'Ditangani', 'class' => 'bg-sky-50 text-sky-700 border-sky-200'],
-            'resolved' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
-            'rejected' => ['label' => 'Ditolak', 'class' => 'bg-red-50 text-red-700 border-red-200'],
+            'open' => ['label' => 'Tiket Masuk', 'class' => 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'],
+            'in_progress' => ['label' => 'Ditangani', 'class' => 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30'],
+            'resolved' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'],
+            'rejected' => ['label' => 'Ditolak', 'class' => 'bg-red-50 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30'],
         ];
     @endphp
 
@@ -151,16 +151,18 @@
                     <div class="relative w-36 h-36">
                         <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
                             <circle cx="18" cy="18" r="15.915" fill="none" stroke="currentColor" class="text-slate-100 dark:text-slate-700" stroke-width="3.2" />
-                            <circle
-                                cx="18"
-                                cy="18"
-                                r="15.915"
-                                fill="none"
-                                stroke="#b6252a"
-                                stroke-width="3.2"
-                                stroke-dasharray="{{ $resolvedRate }}, 100"
-                                stroke-linecap="round"
-                            />
+                            @if ($resolvedRate > 0)
+                                <circle
+                                    cx="18"
+                                    cy="18"
+                                    r="15.915"
+                                    fill="none"
+                                    stroke="#b6252a"
+                                    stroke-width="3.2"
+                                    stroke-dasharray="{{ $resolvedRate }}, 100"
+                                    stroke-linecap="round"
+                                />
+                            @endif
                         </svg>
                         <div class="absolute inset-0 flex flex-col items-center justify-center">
                             <span class="text-2xl font-bold text-slate-900 dark:text-white">{{ $resolvedRate }}%</span>

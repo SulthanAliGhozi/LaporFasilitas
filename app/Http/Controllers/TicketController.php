@@ -109,6 +109,12 @@ class TicketController extends Controller
 
         $code = $response->json('data.ticket_code');
 
+        if (! $code) {
+            return redirect()
+                ->route('tickets.index')
+                ->with('status', 'Laporan berhasil dikirim.');
+        }
+
         return redirect()
             ->route('tickets.show', $code)
             ->with('status', "Laporan {$code} berhasil dikirim.");
@@ -116,7 +122,7 @@ class TicketController extends Controller
 
     public function show(string $ticketCode): View
     {
-        $response = $this->api->get("/api/tickets/{$ticketCode}");
+        $response = $this->api->get('/api/tickets/'.rawurlencode($ticketCode));
 
         if ($response->status() === 401) {
             return $this->handleUnauthorized();
@@ -144,7 +150,7 @@ class TicketController extends Controller
         ]);
 
         $response = $this->api->postWithFile(
-            "/api/tickets/{$ticketCode}/progress",
+            '/api/tickets/'.rawurlencode($ticketCode).'/progress',
             [
                 'status' => $validated['status'],
                 'note' => $validated['note'],
@@ -174,7 +180,7 @@ class TicketController extends Controller
             'note' => ['required', 'string', 'min:3', 'max:1000'],
         ]);
 
-        $response = $this->api->post("/api/tickets/{$ticketCode}/comment", [
+        $response = $this->api->post('/api/tickets/'.rawurlencode($ticketCode).'/comment', [
             'note' => $validated['note'],
         ]);
 

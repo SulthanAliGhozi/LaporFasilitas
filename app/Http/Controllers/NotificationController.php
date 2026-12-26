@@ -30,21 +30,47 @@ class NotificationController extends Controller
 
     public function markRead(int $id): RedirectResponse
     {
-        $this->api->patch("/api/notifications/{$id}/read");
+        $response = $this->api->patch("/api/notifications/{$id}/read");
+
+        if ($response->status() === 401) {
+            session()->forget(['api_token', 'api_user']);
+
+            return redirect()->route('login')->with('error', 'Sesi login sudah habis, silakan masuk lagi.');
+        }
+
+        if ($response->failed()) {
+            return back()->with('error', $response->json('message') ?? 'Gagal menandai notifikasi.');
+        }
 
         return back()->with('status', 'Notifikasi ditandai sudah dibaca.');
     }
 
     public function markAllRead(): RedirectResponse
     {
-        $this->api->post('/api/notifications/read-all');
+        $response = $this->api->post('/api/notifications/read-all');
+
+        if ($response->status() === 401) {
+            session()->forget(['api_token', 'api_user']);
+
+            return redirect()->route('login')->with('error', 'Sesi login sudah habis, silakan masuk lagi.');
+        }
+
+        if ($response->failed()) {
+            return back()->with('error', $response->json('message') ?? 'Gagal memperbarui notifikasi.');
+        }
 
         return back()->with('status', 'Semua notifikasi ditandai sudah dibaca.');
     }
 
     public function open(int $id, ?string $code = null): RedirectResponse
     {
-        $this->api->patch("/api/notifications/{$id}/read");
+        $response = $this->api->patch("/api/notifications/{$id}/read");
+
+        if ($response->status() === 401) {
+            session()->forget(['api_token', 'api_user']);
+
+            return redirect()->route('login')->with('error', 'Sesi login sudah habis, silakan masuk lagi.');
+        }
 
         if ($code) {
             return redirect()->route('tickets.show', $code);

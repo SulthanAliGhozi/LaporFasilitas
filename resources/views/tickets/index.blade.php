@@ -5,10 +5,10 @@
 @section('content')
     @php
         $statusLabels = [
-            'open' => ['label' => 'Tiket Masuk', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
-            'in_progress' => ['label' => 'Ditangani', 'class' => 'bg-sky-50 text-sky-700 border-sky-200'],
-            'resolved' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
-            'rejected' => ['label' => 'Ditolak', 'class' => 'bg-red-50 text-red-700 border-red-200'],
+            'open' => ['label' => 'Tiket Masuk', 'class' => 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'],
+            'in_progress' => ['label' => 'Ditangani', 'class' => 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30'],
+            'resolved' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'],
+            'rejected' => ['label' => 'Ditolak', 'class' => 'bg-red-50 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30'],
         ];
         $priorityLabels = [
             'low' => 'Rendah',
@@ -37,7 +37,7 @@
             placeholder="Cari kode (LPR-...) atau judul..."
             class="flex-1 min-w-[200px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-2 text-sm focus:border-[#b6252a] focus:outline-none"
         >
-        <select name="status" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-2 text-sm focus:border-[#b6252a] focus:outline-none">
+        <select name="status" class="w-full sm:w-auto rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-2 text-sm focus:border-[#b6252a] focus:outline-none">
             <option value="">Semua Status</option>
             <option value="open" @selected(request('status') === 'open')>Tiket Masuk</option>
             <option value="in_progress" @selected(request('status') === 'in_progress')>Sedang Ditangani</option>
@@ -45,7 +45,7 @@
             <option value="rejected" @selected(request('status') === 'rejected')>Ditolak</option>
             <option value="overdue" @selected(request('status') === 'overdue')>Lewat SLA</option>
         </select>
-        <select name="category_id" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-2 text-sm focus:border-[#b6252a] focus:outline-none">
+        <select name="category_id" class="w-full sm:w-auto rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-2 text-sm focus:border-[#b6252a] focus:outline-none">
             <option value="">Semua Kategori</option>
             @foreach ($categories as $cat)
                 <option value="{{ $cat['id'] }}" @selected(request('category_id') == $cat['id'])>{{ $cat['name'] }}</option>
