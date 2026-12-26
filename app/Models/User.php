@@ -26,30 +26,37 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     {
         static::saved(function (User $user): void {
             if ($user->role !== 'technician') {
+                if ($user->wasChanged('role')) {
+                    Technician::where('user_id', $user->id)->update(['is_active' => false]);
+                }
+
                 return;
             }
 
             $specialty = trim(str_replace('Teknisi — ', '', (string) ($user->unit_name ?? '')));
-            Technician::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'name' => $user->name,
-                    'specialty' => $specialty !== '' ? $specialty : 'Teknisi Umum',
-                    'phone' => $user->phone,
-                    'is_active' => true,
-                ]
-            );
+            $tech = Technician::firstOrNew(['user_id' => $user->id]);
+            $tech->name = $user->name;
+            $tech->specialty = $specialty !== '' ? $specialty : ($tech->specialty ?: 'Teknisi Umum');
+            $tech->phone = $user->phone;
+            if (! $tech->exists) {
+                $tech->is_active = true;
+            }
+            $tech->save();
         });
     }
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->role === 'admin';
+        return match ($panel->getId()) {
+            'admin' => $this->role === 'admin',
+            'teknisi' => $this->role === 'technician',
+            default => false,
+        };
     }
 
     public function getFilamentAvatarUrl(): ?string
     {
-        return $this->avatar_path ? asset('storage/' . $this->avatar_path) : null;
+        return $this->avatar_path ? asset('storage/'.$this->avatar_path) : null;
     }
 
     public function tickets(): HasMany

@@ -32,14 +32,14 @@ class Technician extends Model
                 $suffix++;
             }
 
-            $user = User::create([
+            $user = User::withoutEvents(fn (): User => User::create([
                 'name' => $technician->name,
                 'email' => $email,
-                'password' => Hash::make('password123'),
+                'password' => Hash::make(Str::random(16)),
                 'role' => 'technician',
                 'phone' => $technician->phone,
-                'unit_name' => 'Teknisi — ' . $technician->specialty,
-            ]);
+                'unit_name' => 'Teknisi — '.$technician->specialty,
+            ]));
 
             $technician->user_id = $user->id;
         });
@@ -49,12 +49,27 @@ class Technician extends Model
                 return;
             }
 
-            $technician->user()->update([
+            $user = User::find($technician->user_id);
+            if (! $user || $user->role !== 'technician') {
+                return;
+            }
+
+            User::withoutEvents(fn () => $user->update([
                 'name' => $technician->name,
                 'phone' => $technician->phone,
-                'unit_name' => 'Teknisi — ' . $technician->specialty,
-                'role' => 'technician',
-            ]);
+                'unit_name' => 'Teknisi — '.$technician->specialty,
+            ]));
+        });
+
+        static::deleted(function (Technician $technician): void {
+            if (! $technician->user_id) {
+                return;
+            }
+
+            $user = User::find($technician->user_id);
+            if ($user && $user->role === 'technician') {
+                User::withoutEvents(fn () => $user->update(['role' => 'reporter']));
+            }
         });
     }
 

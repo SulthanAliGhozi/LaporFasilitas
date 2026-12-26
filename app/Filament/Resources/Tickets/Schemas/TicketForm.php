@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Tickets\Schemas;
 
+use App\Models\Location;
 use App\Models\Technician;
 use App\Models\Ticket;
 use Filament\Forms\Components\DateTimePicker;
@@ -27,6 +28,7 @@ class TicketForm
                         TextInput::make('ticket_code')
                             ->label('Kode Tiket')
                             ->required()
+                            ->unique(ignoreRecord: true)
                             ->maxLength(30)
                             ->default(fn () => sprintf('LPR-%s-%04d', now()->format('Y'), (int) (Ticket::max('id') ?? 0) + 1)),
                         Select::make('user_id')
@@ -37,7 +39,17 @@ class TicketForm
                             ->required(),
                         Select::make('location_id')
                             ->label('Lokasi / Ruangan')
-                            ->relationship('location', 'room_name')
+                            ->options(fn (?Ticket $record): array => Location::where('is_active', true)
+                                ->when($record?->location_id, fn ($q, $id) => $q->orWhere('id', $id))
+                                ->orderBy('building')
+                                ->orderBy('room_name')
+                                ->get()
+                                ->mapWithKeys(fn (Location $loc): array => [
+                                    $loc->id => $loc->floor
+                                        ? "{$loc->building} · {$loc->room_name} ({$loc->floor})"
+                                        : "{$loc->building} · {$loc->room_name}",
+                                ])
+                                ->all())
                             ->searchable()
                             ->preload()
                             ->required(),
@@ -93,12 +105,17 @@ class TicketForm
                             ->default('open'),
                         Select::make('technician_id')
                             ->label('Teknisi Bertugas')
-                            ->options(fn (): array => Technician::where('is_active', true)
-                                ->whereNotNull('user_id')
+                            ->options(fn (?Ticket $record): array => Technician::whereNotNull('user_id')
+                                ->where(function ($query) use ($record): void {
+                                    $query->where('is_active', true);
+                                    if ($record?->technician_id) {
+                                        $query->orWhere('user_id', $record->technician_id);
+                                    }
+                                })
                                 ->orderBy('name')
                                 ->get()
                                 ->mapWithKeys(fn (Technician $tech): array => [
-                                    $tech->user_id => "{$tech->name} — {$tech->specialty}",
+                                    $tech->user_id => "{$tech->name} — {$tech->specialty}".($tech->is_active ? '' : ' (Sedang Off)'),
                                 ])
                                 ->all())
                             ->searchable()

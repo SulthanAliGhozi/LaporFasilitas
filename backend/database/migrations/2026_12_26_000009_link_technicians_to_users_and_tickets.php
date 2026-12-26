@@ -27,7 +27,7 @@ return new class extends Migration
         $technicians = DB::table('technicians')->whereNull('user_id')->get();
         foreach ($technicians as $tech) {
             $slug = Str::slug($tech->name, '.');
-            $email = $slug . '@laporfasilitas.test';
+            $email = $slug.'@laporfasilitas.test';
             $user = DB::table('users')->where('email', $email)->first();
 
             if (! $user) {
@@ -37,7 +37,7 @@ return new class extends Migration
                     'password' => Hash::make('password123'),
                     'role' => 'technician',
                     'phone' => $tech->phone,
-                    'unit_name' => 'Teknisi — ' . $tech->specialty,
+                    'unit_name' => 'Teknisi — '.$tech->specialty,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -50,7 +50,7 @@ return new class extends Migration
 
             DB::table('tickets')
                 ->whereNull('technician_id')
-                ->where('technician_name', 'like', $tech->name . '%')
+                ->where('technician_name', 'like', $tech->name.'%')
                 ->update(['technician_id' => $userId]);
         }
     }

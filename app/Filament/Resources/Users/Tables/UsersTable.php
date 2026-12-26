@@ -12,6 +12,7 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Auth;
 
 class UsersTable
 {
@@ -23,7 +24,7 @@ class UsersTable
                     ->label('Foto')
                     ->disk('public')
                     ->circular()
-                    ->defaultImageUrl(fn (User $record): string => 'https://ui-avatars.com/api/?name=' . urlencode((string) $record->name) . '&background=b6252a&color=ffffff'),
+                    ->defaultImageUrl(fn (User $record): string => 'https://ui-avatars.com/api/?name='.urlencode((string) $record->name).'&background=b6252a&color=ffffff'),
                 TextColumn::make('name')
                     ->label('Pengguna')
                     ->searchable()
@@ -64,11 +65,17 @@ class UsersTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
-                DeleteAction::make(),
+                DeleteAction::make()
+                    ->hidden(fn (User $record): bool => $record->id === Auth::id()),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->action(function ($records): void {
+                            $records
+                                ->reject(fn (User $record): bool => $record->id === Auth::id())
+                                ->each->delete();
+                        }),
                 ]),
             ]);
     }

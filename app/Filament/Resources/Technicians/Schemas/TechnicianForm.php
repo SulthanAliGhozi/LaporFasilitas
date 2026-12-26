@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Technicians\Schemas;
 
+use App\Models\Technician;
 use App\Models\User;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -23,12 +24,19 @@ class TechnicianForm
                     ->schema([
                         Select::make('user_id')
                             ->label('Akun Pengguna (Opsional)')
-                            ->options(fn (): array => User::where('role', 'technician')
+                            ->options(fn (?Technician $record): array => User::where('role', 'technician')
+                                ->where(function ($query) use ($record): void {
+                                    $query->whereDoesntHave('technicianProfile');
+                                    if ($record?->user_id) {
+                                        $query->orWhere('id', $record->user_id);
+                                    }
+                                })
                                 ->orderBy('name')
                                 ->pluck('email', 'id')
                                 ->all())
+                            ->unique(ignoreRecord: true)
                             ->searchable()
-                            ->helperText('Kosongkan saat membuat baru agar sistem otomatis membuatkan akun login (sandi awal: password123).')
+                            ->helperText('Kosongkan saat membuat baru agar sistem otomatis membuatkan akun login acak yang bisa diatur ulang dari menu Pengguna.')
                             ->columnSpanFull(),
                         TextInput::make('name')
                             ->label('Nama Teknisi / Tim')

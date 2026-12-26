@@ -7,15 +7,20 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class AuthController extends Controller
 {
     public function register(Request $request): JsonResponse
     {
+        if ($request->has('email')) {
+            $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
             'phone' => ['nullable', 'string', 'max:25'],
             'unit_name' => ['nullable', 'string', 'max:120'],
         ]);
@@ -40,9 +45,13 @@ class AuthController extends Controller
 
     public function login(Request $request): JsonResponse
     {
+        if ($request->has('email')) {
+            $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:72'],
         ]);
 
         $user = User::where('email', $validated['email'])->first();
@@ -78,8 +87,8 @@ class AuthController extends Controller
             'phone' => ['nullable', 'string', 'max:25'],
             'unit_name' => ['nullable', 'string', 'max:120'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'current_password' => ['nullable', 'required_with:password', 'string'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'current_password' => ['nullable', 'required_with:password', 'string', 'max:72'],
+            'password' => ['nullable', 'string', 'min:8', 'max:72', 'confirmed'],
         ]);
 
         if (! empty($validated['password'])) {
@@ -95,19 +104,36 @@ class AuthController extends Controller
 
         $data = [
             'name' => $validated['name'],
-            'phone' => $validated['phone'] ?? null,
-            'unit_name' => $validated['unit_name'] ?? null,
         ];
 
-        if (! empty($validated['password'])) {
+        if ($request->has('phone')) {
+            $data['phone'] = $validated['phone'] ?: null;
+        }
+
+        if ($request->has('unit_name')) {
+            $data['unit_name'] = $validated['unit_name'] ?: null;
+        }
+
+        $passwordChanged = ! empty($validated['password']);
+        if ($passwordChanged) {
             $data['password'] = Hash::make($validated['password']);
         }
 
+        $oldAvatar = $user->avatar_path;
         if ($request->hasFile('avatar')) {
             $data['avatar_path'] = $request->file('avatar')->store('avatars', 'public');
         }
 
         $user->update($data);
+
+        if ($request->hasFile('avatar') && $oldAvatar && $oldAvatar !== $user->avatar_path && str_starts_with($oldAvatar, 'avatars/')) {
+            Storage::disk('public')->delete($oldAvatar);
+        }
+
+        if ($passwordChanged) {
+            $currentTokenId = $request->user()->currentAccessToken()?->id;
+            $user->tokens()->when($currentTokenId, fn ($q) => $q->where('id', '!=', $currentTokenId))->delete();
+        }
 
         return response()->json([
             'message' => 'Profil berhasil diperbarui.',

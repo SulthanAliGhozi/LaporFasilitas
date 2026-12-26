@@ -34,7 +34,7 @@ class TechniciansTable
                     ->searchable(),
                 TextColumn::make('workload')
                     ->label('Tugas')
-                    ->state(fn (Technician $record): string => ($record->user?->assignedTickets()->count() ?? 0) . ' tiket')
+                    ->state(fn (Technician $record): string => ($record->user?->assignedTickets()->count() ?? 0).' tiket')
                     ->badge()
                     ->color('gray'),
                 IconColumn::make('is_active')

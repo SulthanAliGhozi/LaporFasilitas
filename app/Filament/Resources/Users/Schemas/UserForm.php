@@ -2,12 +2,14 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Models\User;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Auth;
 
 class UserForm
 {
@@ -44,6 +46,11 @@ class UserForm
                                 'reporter' => 'Pelapor',
                             ])
                             ->required()
+                            ->disabled(fn (?User $record): bool => $record !== null && $record->id === Auth::id())
+                            ->dehydrated(fn (?User $record): bool => $record === null || $record->id !== Auth::id())
+                            ->helperText(fn (?User $record): ?string => ($record !== null && $record->id === Auth::id())
+                                ? 'Peran akun yang sedang dipakai tidak dapat diubah sendiri.'
+                                : null)
                             ->default('reporter'),
                         TextInput::make('phone')
                             ->label('No. Telepon / WhatsApp')

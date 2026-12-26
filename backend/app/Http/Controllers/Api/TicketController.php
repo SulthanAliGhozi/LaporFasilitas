@@ -7,12 +7,16 @@ use App\Models\Category;
 use App\Models\Notification;
 use App\Models\Ticket;
 use App\Models\TicketLog;
+use App\Models\User;
 use App\Services\BrevoEmailService;
 use App\Services\RabbitMqPublisher;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class TicketController extends Controller
 {
@@ -20,12 +24,11 @@ class TicketController extends Controller
     {
         $user = $request->user();
         $isTechnician = $user->role === 'technician';
+        $isAdmin = $user->role === 'admin';
 
-        $baseQuery = Ticket::query()->when(
-            $isTechnician,
-            fn ($q) => $q->where('technician_id', $user->id),
-            fn ($q) => $q->where('user_id', $user->id)
-        );
+        $baseQuery = Ticket::query()
+            ->when($isTechnician, fn ($q) => $q->where('technician_id', $user->id))
+            ->when(! $isTechnician && ! $isAdmin, fn ($q) => $q->where('user_id', $user->id));
 
         $total = (clone $baseQuery)->count();
         $open = (clone $baseQuery)->where('status', 'open')->count();
@@ -41,9 +44,9 @@ class TicketController extends Controller
         $resolvedRate = $total > 0 ? (int) round(($resolved / $total) * 100) : 0;
 
         $byCategory = Category::withCount([
-            'tickets' => fn ($q) => $isTechnician
-                ? $q->where('technician_id', $user->id)
-                : $q->where('user_id', $user->id),
+            'tickets' => fn ($q) => $q
+                ->when($isTechnician, fn ($sub) => $sub->where('technician_id', $user->id))
+                ->when(! $isTechnician && ! $isAdmin, fn ($sub) => $sub->where('user_id', $user->id)),
         ])->orderBy('name')->get(['id', 'name', 'sla_hours', 'default_priority']);
 
         $recentTickets = (clone $baseQuery)
@@ -70,33 +73,42 @@ class TicketController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $filters = $request->validate([
+            'status' => ['nullable', 'in:open,in_progress,resolved,rejected,overdue'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+
         $user = $request->user();
-        $query = Ticket::with(['location', 'category', 'user'])
-            ->when(
-                $user->role === 'technician',
-                fn ($q) => $q->where('technician_id', $user->id),
-                fn ($q) => $q->where('user_id', $user->id)
-            )
+        $isTechnician = $user->role === 'technician';
+        $isAdmin = $user->role === 'admin';
+
+        $query = Ticket::with(['location', 'category'])
+            ->when($isTechnician, fn ($q) => $q->where('technician_id', $user->id))
+            ->when(! $isTechnician && ! $isAdmin, fn ($q) => $q->where('user_id', $user->id))
             ->latest();
 
-        if ($status = $request->query('status')) {
-            if ($status === 'overdue') {
+        if (! empty($filters['status'])) {
+            if ($filters['status'] === 'overdue') {
                 $query->whereIn('status', ['open', 'in_progress'])
                     ->whereNotNull('due_at')
                     ->where('due_at', '<', now());
             } else {
-                $query->where('status', $status);
+                $query->where('status', $filters['status']);
             }
         }
 
-        if ($categoryId = $request->query('category_id')) {
-            $query->where('category_id', $categoryId);
+        if (! empty($filters['category_id'])) {
+            $query->where('category_id', (int) $filters['category_id']);
         }
 
-        if ($search = trim((string) $request->query('search'))) {
-            $query->where(function ($q) use ($search) {
-                $q->where('ticket_code', 'ilike', "%{$search}%")
-                    ->orWhere('title', 'ilike', "%{$search}%");
+        if ($search = trim((string) ($filters['search'] ?? ''))) {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $pattern = "%{$escaped}%";
+            $op = DB::connection()->getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
+            $query->where(function ($q) use ($op, $pattern) {
+                $q->whereRaw("ticket_code {$op} ? ESCAPE '\\'", [$pattern])
+                    ->orWhereRaw("title {$op} ? ESCAPE '\\'", [$pattern]);
             });
         }
 
@@ -110,10 +122,10 @@ class TicketController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'location_id' => ['required', 'integer', 'exists:locations,id'],
+            'location_id' => ['required', 'integer', Rule::exists('locations', 'id')->where('is_active', true)],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'title' => ['required', 'string', 'max:180'],
-            'description' => ['required', 'string', 'min:10'],
+            'title' => ['required', 'string', 'min:3', 'max:180'],
+            'description' => ['required', 'string', 'min:10', 'max:5000'],
             'priority' => ['nullable', 'in:low,medium,high,critical'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
@@ -125,48 +137,18 @@ class TicketController extends Controller
             $photoPath = $request->file('photo')->store('tickets', 'public');
         }
 
-        $ticket = DB::transaction(function () use ($request, $validated, $category, $photoPath) {
-            $nextNumber = (Ticket::max('id') ?? 0) + 1;
-            $code = sprintf('LPR-%s-%04d', now()->format('Y'), $nextNumber);
-
-            // Hindari bentrok kode jika ada penghapusan baris
-            while (Ticket::where('ticket_code', $code)->exists()) {
-                $nextNumber++;
-                $code = sprintf('LPR-%s-%04d', now()->format('Y'), $nextNumber);
+        try {
+            $ticket = $this->createTicketWithUniqueCode($request, $validated, $category, $photoPath);
+        } catch (\Throwable $e) {
+            if ($photoPath) {
+                Storage::disk('public')->delete($photoPath);
             }
+            throw $e;
+        }
 
-            $created = Ticket::create([
-                'ticket_code' => $code,
-                'user_id' => $request->user()->id,
-                'location_id' => $validated['location_id'],
-                'category_id' => $category->id,
-                'title' => $validated['title'],
-                'description' => $validated['description'],
-                'photo_path' => $photoPath,
-                'priority' => $validated['priority'] ?? $category->default_priority,
-                'status' => 'open',
-                'due_at' => now()->addHours($category->sla_hours),
-            ]);
+        $ticket->load(['location', 'category', 'user', 'logs.user']);
 
-            TicketLog::create([
-                'ticket_id' => $created->id,
-                'user_id' => $request->user()->id,
-                'status_from' => null,
-                'status_to' => 'open',
-                'note' => 'Laporan kerusakan dikirim oleh pelapor.',
-            ]);
-
-            Notification::create([
-                'user_id' => $request->user()->id,
-                'ticket_id' => $created->id,
-                'title' => "Tiket {$created->ticket_code} berhasil dibuat",
-                'message' => 'Laporan kamu sudah masuk antrean dan akan segera dicek petugas.',
-            ]);
-
-            return $created;
-        });
-
-        app(RabbitMqPublisher::class)->publish('ticket.created', [
+        $published = app(RabbitMqPublisher::class)->publish('ticket.created', [
             'ticket_code' => $ticket->ticket_code,
             'title' => $ticket->title,
             'status_label' => 'Tiket Masuk',
@@ -175,21 +157,111 @@ class TicketController extends Controller
             'note' => 'Laporan kamu sudah tercatat di sistem dan menunggu penugasan teknisi.',
         ]);
 
-        app(BrevoEmailService::class)->sendTicketNotification(
-            toEmail: $request->user()->email,
-            toName: $request->user()->name,
-            ticketCode: $ticket->ticket_code,
-            title: $ticket->title,
-            statusLabel: 'Tiket Masuk',
-            note: 'Laporan kamu sudah tercatat di sistem dan menunggu penugasan teknisi.',
-        );
+        if (! $published) {
+            app(BrevoEmailService::class)->sendTicketNotification(
+                toEmail: $request->user()->email,
+                toName: $request->user()->name,
+                ticketCode: $ticket->ticket_code,
+                title: $ticket->title,
+                statusLabel: 'Tiket Masuk',
+                note: 'Laporan kamu sudah tercatat di sistem dan menunggu penugasan teknisi.',
+            );
+        }
 
-        $ticket->load(['location', 'category', 'logs.user']);
+        $locationLabel = trim(($ticket->location?->building ?? '-').' · '.($ticket->location?->room_name ?? '-'));
+        $adminNote = "Laporan baru dari {$request->user()->name} di {$locationLabel} (Kategori: {$category->name}, Target SLA: {$category->sla_hours} jam). Silakan tinjau dan tugaskan teknisi di Panel Admin.";
+
+        $admins = User::where('role', 'admin')
+            ->where('id', '!=', $request->user()->id)
+            ->get(['id', 'name', 'email']);
+
+        $sentEmails = [strtolower((string) $request->user()->email)];
+
+        foreach ($admins as $admin) {
+            $adminEmail = strtolower(trim((string) $admin->email));
+            if ($adminEmail === '' || in_array($adminEmail, $sentEmails, true)) {
+                continue;
+            }
+            $sentEmails[] = $adminEmail;
+
+            $adminPublished = app(RabbitMqPublisher::class)->publish('ticket.created.admin', [
+                'ticket_code' => $ticket->ticket_code,
+                'title' => $ticket->title,
+                'status_label' => 'Laporan Baru Masuk',
+                'to_email' => $admin->email,
+                'to_name' => $admin->name,
+                'note' => $adminNote,
+            ]);
+
+            if (! $adminPublished) {
+                app(BrevoEmailService::class)->sendTicketNotification(
+                    toEmail: $admin->email,
+                    toName: $admin->name,
+                    ticketCode: $ticket->ticket_code,
+                    title: $ticket->title,
+                    statusLabel: 'Laporan Baru Masuk',
+                    note: $adminNote,
+                );
+            }
+        }
 
         return response()->json([
             'message' => 'Laporan berhasil dikirim.',
-            'data' => $this->transformTicket($ticket),
+            'data' => $this->transformTicket($ticket, includeLogs: true),
         ], 201);
+    }
+
+    protected function createTicketWithUniqueCode(Request $request, array $validated, Category $category, ?string $photoPath): Ticket
+    {
+        $attempts = 0;
+        while (true) {
+            $attempts++;
+            try {
+                return DB::transaction(function () use ($request, $validated, $category, $photoPath) {
+                    $nextNumber = (int) (Ticket::max('id') ?? 0) + 1;
+                    $code = sprintf('LPR-%s-%04d', now()->format('Y'), $nextNumber);
+
+                    while (Ticket::where('ticket_code', $code)->exists()) {
+                        $nextNumber++;
+                        $code = sprintf('LPR-%s-%04d', now()->format('Y'), $nextNumber);
+                    }
+
+                    $created = Ticket::create([
+                        'ticket_code' => $code,
+                        'user_id' => $request->user()->id,
+                        'location_id' => $validated['location_id'],
+                        'category_id' => $category->id,
+                        'title' => $validated['title'],
+                        'description' => $validated['description'],
+                        'photo_path' => $photoPath,
+                        'priority' => $validated['priority'] ?? $category->default_priority,
+                        'status' => 'open',
+                        'due_at' => now()->addHours($category->sla_hours),
+                    ]);
+
+                    TicketLog::create([
+                        'ticket_id' => $created->id,
+                        'user_id' => $request->user()->id,
+                        'status_from' => null,
+                        'status_to' => 'open',
+                        'note' => 'Laporan kerusakan dikirim oleh pelapor.',
+                    ]);
+
+                    Notification::create([
+                        'user_id' => $request->user()->id,
+                        'ticket_id' => $created->id,
+                        'title' => "Tiket {$created->ticket_code} berhasil dibuat",
+                        'message' => 'Laporan kamu sudah masuk antrean dan akan segera dicek petugas.',
+                    ]);
+
+                    return $created;
+                });
+            } catch (UniqueConstraintViolationException $e) {
+                if ($attempts >= 5) {
+                    throw $e;
+                }
+            }
+        }
     }
 
     public function show(Request $request, string $ticketCode): JsonResponse
@@ -227,9 +299,22 @@ class TicketController extends Controller
 
         $validated = $request->validate([
             'status' => ['required', 'in:in_progress,resolved'],
-            'note' => ['required', 'string', 'min:5'],
+            'note' => ['required', 'string', 'min:5', 'max:2000'],
             'evidence' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+
+        $allowed = [
+            'open' => ['in_progress', 'resolved'],
+            'in_progress' => ['in_progress', 'resolved'],
+            'resolved' => [],
+            'rejected' => [],
+        ];
+
+        if (! in_array($validated['status'], $allowed[$ticket->status] ?? [], true)) {
+            return response()->json([
+                'message' => "Transisi status dari '{$ticket->status}' ke '{$validated['status']}' tidak diperbolehkan.",
+            ], 422);
+        }
 
         $evidencePath = null;
         if ($request->hasFile('evidence')) {
@@ -238,38 +323,49 @@ class TicketController extends Controller
 
         $oldStatus = $ticket->status;
 
-        DB::transaction(function () use ($ticket, $user, $validated, $evidencePath, $oldStatus) {
-            $ticket->update([
-                'status' => $validated['status'],
-                'technician_name' => $ticket->technician_name ?: $user->name,
-                'resolved_at' => $validated['status'] === 'resolved' ? now() : null,
-            ]);
+        try {
+            DB::transaction(function () use ($ticket, $user, $validated, $evidencePath, $oldStatus) {
+                $updates = [
+                    'status' => $validated['status'],
+                    'resolved_at' => $validated['status'] === 'resolved' ? now() : null,
+                ];
+                if ($user->role === 'technician' && blank($ticket->technician_name)) {
+                    $updates['technician_name'] = $user->name;
+                }
 
-            TicketLog::create([
-                'ticket_id' => $ticket->id,
-                'user_id' => $user->id,
-                'status_from' => $oldStatus,
-                'status_to' => $validated['status'],
-                'note' => $validated['note'],
-                'evidence_path' => $evidencePath,
-            ]);
+                $ticket->update($updates);
 
-            $statusTitle = $validated['status'] === 'resolved'
-                ? "Tiket {$ticket->ticket_code} telah selesai diperbaiki"
-                : "Update penanganan tiket {$ticket->ticket_code}";
+                TicketLog::create([
+                    'ticket_id' => $ticket->id,
+                    'user_id' => $user->id,
+                    'status_from' => $oldStatus,
+                    'status_to' => $validated['status'],
+                    'note' => $validated['note'],
+                    'evidence_path' => $evidencePath,
+                ]);
 
-            Notification::create([
-                'user_id' => $ticket->user_id,
-                'ticket_id' => $ticket->id,
-                'title' => $statusTitle,
-                'message' => "{$user->name}: {$validated['note']}",
-            ]);
-        });
+                $statusTitle = $validated['status'] === 'resolved'
+                    ? "Tiket {$ticket->ticket_code} telah selesai diperbaiki"
+                    : "Update penanganan tiket {$ticket->ticket_code}";
+
+                Notification::create([
+                    'user_id' => $ticket->user_id,
+                    'ticket_id' => $ticket->id,
+                    'title' => $statusTitle,
+                    'message' => "{$user->name}: {$validated['note']}",
+                ]);
+            });
+        } catch (\Throwable $e) {
+            if ($evidencePath) {
+                Storage::disk('public')->delete($evidencePath);
+            }
+            throw $e;
+        }
 
         if ($ticket->user) {
             $statusLabel = $validated['status'] === 'resolved' ? 'Selesai Diperbaiki' : 'Sedang Dikerjakan';
 
-            app(RabbitMqPublisher::class)->publish('ticket.progress', [
+            $published = app(RabbitMqPublisher::class)->publish('ticket.progress', [
                 'ticket_code' => $ticket->ticket_code,
                 'title' => $ticket->title,
                 'status_label' => $statusLabel,
@@ -278,14 +374,16 @@ class TicketController extends Controller
                 'note' => "{$user->name}: {$validated['note']}",
             ]);
 
-            app(BrevoEmailService::class)->sendTicketNotification(
-                toEmail: $ticket->user->email,
-                toName: $ticket->user->name,
-                ticketCode: $ticket->ticket_code,
-                title: $ticket->title,
-                statusLabel: $statusLabel,
-                note: "{$user->name}: {$validated['note']}",
-            );
+            if (! $published) {
+                app(BrevoEmailService::class)->sendTicketNotification(
+                    toEmail: $ticket->user->email,
+                    toName: $ticket->user->name,
+                    ticketCode: $ticket->ticket_code,
+                    title: $ticket->title,
+                    statusLabel: $statusLabel,
+                    note: "{$user->name}: {$validated['note']}",
+                );
+            }
         }
 
         $ticket->load(['location', 'category', 'user', 'logs.user']);
@@ -313,6 +411,12 @@ class TicketController extends Controller
             ], 403);
         }
 
+        if (! in_array($ticket->status, ['open', 'in_progress'], true)) {
+            return response()->json([
+                'message' => 'Tidak dapat menambahkan catatan pada tiket yang sudah ditutup.',
+            ], 422);
+        }
+
         $validated = $request->validate([
             'note' => ['required', 'string', 'min:3', 'max:1000'],
         ]);
@@ -325,8 +429,12 @@ class TicketController extends Controller
             'note' => $validated['note'],
         ]);
 
-        $recipientId = $user->id === $ticket->user_id ? $ticket->technician_id : $ticket->user_id;
-        if ($recipientId) {
+        $recipients = collect([$ticket->user_id, $ticket->technician_id])
+            ->filter()
+            ->unique()
+            ->reject(fn ($id) => (int) $id === (int) $user->id);
+
+        foreach ($recipients as $recipientId) {
             Notification::create([
                 'user_id' => $recipientId,
                 'ticket_id' => $ticket->id,
@@ -358,7 +466,7 @@ class TicketController extends Controller
             'status' => $ticket->status,
             'is_overdue' => $isOverdue,
             'technician_name' => $ticket->technician_name,
-            'photo_url' => $ticket->photo_path ? asset('storage/' . $ticket->photo_path) : null,
+            'photo_url' => $ticket->photo_path ? asset('storage/'.$ticket->photo_path) : null,
             'due_at' => $ticket->due_at?->toIso8601String(),
             'due_at_human' => $ticket->due_at?->translatedFormat('d M Y, H:i'),
             'resolved_at' => $ticket->resolved_at?->toIso8601String(),
@@ -379,7 +487,7 @@ class TicketController extends Controller
                 'status_from' => $log->status_from,
                 'status_to' => $log->status_to,
                 'note' => $log->note,
-                'evidence_url' => $log->evidence_path ? asset('storage/' . $log->evidence_path) : null,
+                'evidence_url' => $log->evidence_path ? asset('storage/'.$log->evidence_path) : null,
                 'actor' => $log->user?->name ?? 'Sistem',
                 'created_at_human' => $log->created_at?->translatedFormat('d M Y, H:i'),
             ])->values()->all();

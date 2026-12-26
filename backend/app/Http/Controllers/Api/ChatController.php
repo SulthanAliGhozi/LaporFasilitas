@@ -13,9 +13,11 @@ class ChatController extends Controller
     public function index(Request $request): JsonResponse
     {
         $messages = ChatMessage::where('user_id', $request->user()->id)
-            ->orderBy('id')
+            ->orderByDesc('id')
             ->limit(50)
             ->get()
+            ->reverse()
+            ->values()
             ->map(fn (ChatMessage $m) => [
                 'id' => $m->id,
                 'sender' => $m->sender,
@@ -33,7 +35,7 @@ class ChatController extends Controller
         ]);
 
         $user = $request->user();
-        $sessionId = 'user-' . $user->id;
+        $sessionId = 'user-'.$user->id;
 
         ChatMessage::create([
             'user_id' => $user->id,
