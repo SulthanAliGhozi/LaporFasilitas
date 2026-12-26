@@ -18,6 +18,39 @@
         localStorage.setItem('lf_theme', next);
         localStorage.setItem('theme', next);
     }
+
+    async function toggleTechAvailability(btn) {
+        if (!btn || btn.disabled) return;
+        btn.disabled = true;
+        try {
+            const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || btn.dataset.token || '';
+            const res = await fetch(btn.dataset.url, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'X-CSRF-TOKEN': token,
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            if (!res.ok) {
+                window.location.reload();
+                return;
+            }
+            const data = await res.json();
+            const active = Boolean(data.is_active);
+            btn.dataset.active = active ? '1' : '0';
+            btn.style.borderColor = active ? '#a7f3d0' : '#fed7aa';
+            btn.style.background = active ? '#ecfdf5' : '#fff7ed';
+            btn.style.color = active ? '#047857' : '#c2410c';
+            const dot = document.getElementById('lf-tech-avail-dot');
+            const label = document.getElementById('lf-tech-avail-label');
+            if (dot) dot.style.background = active ? '#10b981' : '#f97316';
+            if (label) label.textContent = active ? 'Siap Tugas' : 'Sedang Off';
+        } finally {
+            btn.disabled = false;
+        }
+    }
 </script>
 
 <style>
@@ -43,19 +76,38 @@
         border-radius: 9999px;
     }
 
-    @keyframes lfAdminFadeUp {
+    @keyframes lfAdminFadeIn {
         from {
             opacity: 0;
-            transform: translateY(10px);
         }
         to {
             opacity: 1;
-            transform: translateY(0);
         }
     }
 
+    /* Hindari transform pada .fi-page agar modal position:fixed tidak terkurung/terpotong */
     .fi-main > * {
-        animation: lfAdminFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: lfAdminFadeIn 0.22s ease-out;
+    }
+
+    /* Pastikan backdrop & modal selalu menutup seluruh layar dan bisa di-scroll */
+    .fi-modal-close-overlay {
+        z-index: 50 !important;
+    }
+
+    .fi-modal-window-ctn {
+        z-index: 60 !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+    }
+
+    .fi-modal-window {
+        max-height: calc(100vh - 3rem) !important;
+    }
+
+    .fi-modal-content {
+        overflow-y: auto !important;
+        min-height: 0 !important;
     }
 
     /* Sidebar Maroon Tel-U dengan kedalaman cahaya lembut */
@@ -78,10 +130,6 @@
         border-radius: 9999px;
         background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
         pointer-events: none;
-    }
-
-    .fi-sidebar-header {
-        display: none !important;
     }
 
     .fi-sidebar-nav {
@@ -175,6 +223,10 @@
             position: relative !important;
         }
 
+        .fi-sidebar-header {
+            display: none !important;
+        }
+
         .fi-sidebar {
             position: fixed !important;
             top: 1rem !important;
@@ -183,7 +235,8 @@
             height: calc(100vh - 2rem) !important;
             border-radius: 1.5rem !important;
             box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.16) !important;
-            overflow: hidden !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
             z-index: 40 !important;
             display: flex !important;
             flex-direction: column !important;

@@ -36,7 +36,7 @@
             </p>
             <div style="margin-top: 0.75rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.875rem;">
                 @foreach ($byCategory as $cat)
-                    <a href="{{ \App\Filament\Resources\Tickets\TicketResource::getUrl('index') }}"
+                    <a href="{{ \App\Filament\Resources\Tickets\TicketResource::getUrl('index') }}?filters[category_id][value]={{ $cat->id }}"
                        class="lf-card"
                        style="padding: 1rem; text-decoration: none; display: block; transition: transform 0.15s ease;">
                         <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -131,7 +131,9 @@
                     <div style="position: relative; width: 9rem; height: 9rem;">
                         <svg style="width: 100%; height: 100%; transform: rotate(-90deg);" viewBox="0 0 36 36">
                             <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(148, 163, 184, 0.2)" stroke-width="3.2" />
-                            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#b6252a" stroke-width="3.2" stroke-dasharray="{{ $resolvedRate }}, 100" stroke-linecap="round" />
+                            @if ($resolvedRate > 0)
+                                <circle cx="18" cy="18" r="15.915" fill="none" stroke="#b6252a" stroke-width="3.2" stroke-dasharray="{{ $resolvedRate }}, 100" stroke-linecap="round" />
+                            @endif
                         </svg>
                         <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                             <span class="lf-title" style="font-size: 1.5rem; font-weight: 700;">{{ $resolvedRate }}%</span>

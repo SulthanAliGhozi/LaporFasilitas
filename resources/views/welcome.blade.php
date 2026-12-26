@@ -59,16 +59,24 @@
                     Mahasiswa, dosen, dan staf Fakultas Ilmu Terapan dapat melaporkan kendala ruang kelas maupun laboratorium, melihat siapa teknisi yang bertugas, dan mengecek bukti perbaikannya.
                 </p>
 
-                <div class="flex flex-wrap items-center gap-3 pt-2">
-                    <a href="{{ route('login') }}" class="rounded-full bg-[#b6252a] hover:bg-[#9e1c21] text-white font-semibold px-6 py-3 text-sm transition">
-                        Masuk ke Portal
-                    </a>
-                    <a href="{{ route('register') }}" class="rounded-full border border-slate-300 dark:border-[#34343c] bg-white dark:bg-[#1a1a1d] hover:bg-slate-50 dark:hover:bg-[#232327] text-slate-800 dark:text-zinc-200 font-semibold px-6 py-3 text-sm transition">
-                        Buat Akun
-                    </a>
-                    <a href="{{ url('/admin/login') }}" class="text-sm font-medium text-slate-500 dark:text-zinc-400 hover:text-[#b6252a] px-2 py-2 transition">
-                        Panel Admin →
-                    </a>
+                <div class="pt-2 space-y-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <a href="{{ route('login') }}" class="rounded-full bg-[#b6252a] hover:bg-[#9e1c21] text-white font-semibold px-6 py-3 text-sm transition whitespace-nowrap">
+                            Masuk ke Portal
+                        </a>
+                        <a href="{{ route('register') }}" class="rounded-full border border-slate-300 dark:border-[#34343c] bg-white dark:bg-[#1a1a1d] hover:bg-slate-50 dark:hover:bg-[#232327] text-slate-800 dark:text-zinc-200 font-semibold px-6 py-3 text-sm transition whitespace-nowrap">
+                            Buat Akun
+                        </a>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 text-sm">
+                        <a href="{{ url('/teknisi/login') }}" class="font-medium text-slate-600 dark:text-zinc-300 hover:text-[#b6252a] transition whitespace-nowrap">
+                            Panel Teknisi →
+                        </a>
+                        <span class="text-slate-300 dark:text-zinc-600">|</span>
+                        <a href="{{ url('/admin/login') }}" class="font-medium text-slate-500 dark:text-zinc-400 hover:text-[#b6252a] transition whitespace-nowrap">
+                            Panel Admin →
+                        </a>
+                    </div>
                 </div>
             </div>
 

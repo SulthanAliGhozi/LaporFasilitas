@@ -18,10 +18,14 @@ class AdminProfile extends EditProfile
 
     public function form(Schema $schema): Schema
     {
+        $isTechPanel = filament()->getCurrentPanel()?->getId() === 'teknisi';
+
         return $schema
             ->components([
-                Section::make('Profil Pengelola')
-                    ->description('Perbarui foto profil, identitas, dan kata sandi akun admin.')
+                Section::make($isTechPanel ? 'Profil Teknisi' : 'Profil Pengelola')
+                    ->description($isTechPanel
+                        ? 'Perbarui foto profil, identitas, dan kata sandi akun teknisi.'
+                        : 'Perbarui foto profil, identitas, dan kata sandi akun admin.')
                     ->icon(Heroicon::OutlinedUserCircle)
                     ->columns(2)
                     ->schema([
@@ -40,7 +44,10 @@ class AdminProfile extends EditProfile
                             ->tel()
                             ->maxLength(25),
                         TextInput::make('unit_name')
-                            ->label('Unit / Bagian')
+                            ->label($isTechPanel ? 'Divisi / Keahlian' : 'Unit / Bagian')
+                            ->disabled($isTechPanel)
+                            ->dehydrated(! $isTechPanel)
+                            ->helperText($isTechPanel ? 'Divisi teknisi diatur oleh admin melalui menu Teknisi.' : null)
                             ->maxLength(120),
                         $this->getPasswordFormComponent(),
                         $this->getPasswordConfirmationFormComponent(),
