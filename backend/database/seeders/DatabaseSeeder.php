@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
             'role' => 'admin',
             'phone' => '081234567890',
             'unit_name' => 'Bagian Sarana & Prasarana',
-            'avatar_path' => $this->generateAvatar('admin-fit.png', 'AF', [182, 37, 42]),
+            'avatar_path' => $this->ensureAvatar('admin-fit.jpg', 'AF', [182, 37, 42]),
         ]);
 
         User::create([
@@ -35,7 +35,7 @@ class DatabaseSeeder extends Seeder
             'role' => 'admin',
             'phone' => '081234567891',
             'unit_name' => 'Unit Pemeliharaan Gedung Selaru',
-            'avatar_path' => $this->generateAvatar('sarpras-fit.png', 'KS', [139, 30, 35]),
+            'avatar_path' => $this->ensureAvatar('sarpras-fit.jpg', 'KS', [139, 30, 35]),
         ]);
 
         $ghozi = User::create([
@@ -45,7 +45,7 @@ class DatabaseSeeder extends Seeder
             'role' => 'reporter',
             'phone' => '081298765432',
             'unit_name' => 'D3 Rekayasa Perangkat Lunak Aplikasi',
-            'avatar_path' => $this->generateAvatar('ghozi.png', 'SG', [37, 99, 235]),
+            'avatar_path' => $this->ensureAvatar('ghozi.jpg', 'SG', [37, 99, 235]),
         ]);
 
         $nadia = User::create([
@@ -55,7 +55,7 @@ class DatabaseSeeder extends Seeder
             'role' => 'reporter',
             'phone' => '081355551234',
             'unit_name' => 'D3 Sistem Informasi',
-            'avatar_path' => $this->generateAvatar('nadia.png', 'NP', [124, 58, 237]),
+            'avatar_path' => $this->ensureAvatar('nadia.jpg', 'NP', [124, 58, 237]),
         ]);
 
         $dosen = User::create([
@@ -65,7 +65,7 @@ class DatabaseSeeder extends Seeder
             'role' => 'reporter',
             'phone' => '081277778888',
             'unit_name' => 'Dosen Pengampu Lab FIT',
-            'avatar_path' => $this->generateAvatar('budi-dosen.png', 'BS', [13, 148, 136]),
+            'avatar_path' => $this->ensureAvatar('budi-dosen.jpg', 'BS', [13, 148, 136]),
         ]);
 
         $locations = [
@@ -152,10 +152,10 @@ class DatabaseSeeder extends Seeder
         ];
 
         $techSeeds = [
-            ['name' => 'Pak Hendra', 'email' => 'pak.hendra@laporfasilitas.test', 'specialty' => 'AC & Ventilasi (HVAC)', 'phone' => '081211112222', 'initials' => 'PH', 'color' => [217, 119, 6], 'file' => 'pak-hendra.png'],
-            ['name' => 'Pak Agus', 'email' => 'pak.agus@laporfasilitas.test', 'specialty' => 'Kelistrikan', 'phone' => '081222223333', 'initials' => 'PA', 'color' => [234, 88, 12], 'file' => 'pak-agus.png'],
-            ['name' => 'Tim IT & Jaringan FIT', 'email' => 'tim.it.jaringan.fit@laporfasilitas.test', 'specialty' => 'Jaringan & Proyektor', 'phone' => '081233334444', 'initials' => 'IT', 'color' => [2, 132, 199], 'file' => 'tim-it.png'],
-            ['name' => 'Pak Dedi', 'email' => 'pak.dedi@laporfasilitas.test', 'specialty' => 'Sanitasi, Air & Sipil', 'phone' => '081244445555', 'initials' => 'PD', 'color' => [5, 150, 105], 'file' => 'pak-dedi.png'],
+            ['name' => 'Pak Hendra', 'email' => 'pak.hendra@laporfasilitas.test', 'specialty' => 'AC & Ventilasi (HVAC)', 'phone' => '081211112222', 'initials' => 'PH', 'color' => [217, 119, 6], 'file' => 'pak-hendra.jpg'],
+            ['name' => 'Pak Agus', 'email' => 'pak.agus@laporfasilitas.test', 'specialty' => 'Kelistrikan', 'phone' => '081222223333', 'initials' => 'PA', 'color' => [234, 88, 12], 'file' => 'pak-agus.jpg'],
+            ['name' => 'Tim IT & Jaringan FIT', 'email' => 'tim.it.jaringan.fit@laporfasilitas.test', 'specialty' => 'Jaringan & Proyektor', 'phone' => '081233334444', 'initials' => 'IT', 'color' => [2, 132, 199], 'file' => 'tim-it.jpg'],
+            ['name' => 'Pak Dedi', 'email' => 'pak.dedi@laporfasilitas.test', 'specialty' => 'Sanitasi, Air & Sipil', 'phone' => '081244445555', 'initials' => 'PD', 'color' => [5, 150, 105], 'file' => 'pak-dedi.jpg'],
         ];
 
         $techUsers = [];
@@ -167,7 +167,7 @@ class DatabaseSeeder extends Seeder
                 'role' => 'technician',
                 'phone' => $item['phone'],
                 'unit_name' => 'Teknisi — ' . $item['specialty'],
-                'avatar_path' => $this->generateAvatar($item['file'], $item['initials'], $item['color']),
+                'avatar_path' => $this->ensureAvatar($item['file'], $item['initials'], $item['color']),
             ]);
 
             Technician::create([
@@ -189,6 +189,7 @@ class DatabaseSeeder extends Seeder
             'category_id' => $categories[1]->id,
             'title' => 'AC di Lab OPERA (D1) menetes di atas meja komputer',
             'description' => 'Unit AC bagian depan menetes cukup deras sejak jam 08.00 pagi dan mengenai meja baris pertama.',
+            'photo_path' => $this->ticketPhoto('tickets/ac-bocor.jpg'),
             'priority' => 'high',
             'status' => 'in_progress',
             'technician_id' => $techUsers[0]->id,
@@ -205,6 +206,7 @@ class DatabaseSeeder extends Seeder
             'category_id' => $categories[2]->id,
             'title' => 'Kabel HDMI proyektor Lab Jaringan (G3) putus-putus',
             'description' => 'Layar proyektor sering berkedip ungu saat disambungkan ke laptop dosen.',
+            'photo_path' => $this->ticketPhoto('tickets/hdmi-rusak.jpg'),
             'priority' => 'medium',
             'status' => 'open',
             'due_at' => now()->addHours(5),
@@ -218,6 +220,7 @@ class DatabaseSeeder extends Seeder
             'category_id' => $categories[2]->id,
             'title' => 'WiFi sering putus saat acara seminar di Aula FIT',
             'description' => 'Koneksi WiFi di sisi kanan Aula sering disconnect ketika peserta lebih dari 40 orang.',
+            'photo_path' => $this->ticketPhoto('tickets/wifi-aula.jpg'),
             'priority' => 'high',
             'status' => 'in_progress',
             'technician_id' => $techUsers[2]->id,
@@ -234,6 +237,7 @@ class DatabaseSeeder extends Seeder
             'category_id' => $categories[0]->id,
             'title' => 'Stopkontak meja baris 2 Lab CHROME (D2) tidak ada arus',
             'description' => 'Empat colokan di meja baris tengah mati total sehingga mahasiswa tidak bisa menyalakan PC.',
+            'photo_path' => $this->ticketPhoto('tickets/stopkontak-mati.jpg'),
             'priority' => 'high',
             'status' => 'resolved',
             'technician_id' => $techUsers[1]->id,
@@ -243,7 +247,14 @@ class DatabaseSeeder extends Seeder
         ]);
         TicketLog::create(['ticket_id' => $ticket4->id, 'user_id' => $ghozi->id, 'status_from' => null, 'status_to' => 'open', 'note' => 'Laporan kerusakan dikirim oleh pelapor.']);
         TicketLog::create(['ticket_id' => $ticket4->id, 'user_id' => $admin->id, 'status_from' => 'open', 'status_to' => 'in_progress', 'note' => 'Ditugaskan ke Pak Agus untuk cek MCB lantai 2.']);
-        TicketLog::create(['ticket_id' => $ticket4->id, 'user_id' => $techUsers[1]->id, 'status_from' => 'in_progress', 'status_to' => 'resolved', 'note' => 'MCB baris 2 sudah di-reset dan terminal stopkontak yang longgar dikencangkan. Sudah normal.']);
+        TicketLog::create([
+            'ticket_id' => $ticket4->id,
+            'user_id' => $techUsers[1]->id,
+            'status_from' => 'in_progress',
+            'status_to' => 'resolved',
+            'note' => 'MCB baris 2 sudah di-reset dan terminal stopkontak yang longgar dikencangkan. Sudah normal.',
+            'evidence_path' => $this->ticketPhoto('tickets/evidence/bukti-listrik.jpg'),
+        ]);
 
         $ticket5 = Ticket::create([
             'ticket_code' => 'LPR-2026-0005',
@@ -252,6 +263,7 @@ class DatabaseSeeder extends Seeder
             'category_id' => $categories[3]->id,
             'title' => 'Keran wastafel dekat Pusat Layanan Administrasi menetes terus',
             'description' => 'Keran tidak bisa ditutup rapat dan air terus mengalir.',
+            'photo_path' => $this->ticketPhoto('tickets/keran-bocor.jpg'),
             'priority' => 'high',
             'status' => 'resolved',
             'technician_id' => $techUsers[3]->id,
@@ -260,7 +272,14 @@ class DatabaseSeeder extends Seeder
             'resolved_at' => now()->subHours(5),
         ]);
         TicketLog::create(['ticket_id' => $ticket5->id, 'user_id' => $nadia->id, 'status_from' => null, 'status_to' => 'open', 'note' => 'Laporan dikirim oleh pelapor.']);
-        TicketLog::create(['ticket_id' => $ticket5->id, 'user_id' => $techUsers[3]->id, 'status_from' => 'open', 'status_to' => 'resolved', 'note' => 'Seal karet keran sudah diganti baru dan tidak bocor lagi.']);
+        TicketLog::create([
+            'ticket_id' => $ticket5->id,
+            'user_id' => $techUsers[3]->id,
+            'status_from' => 'open',
+            'status_to' => 'resolved',
+            'note' => 'Seal karet keran sudah diganti baru dan tidak bocor lagi.',
+            'evidence_path' => $this->ticketPhoto('tickets/evidence/bukti-keran.jpg'),
+        ]);
 
         $ticket6 = Ticket::create([
             'ticket_code' => 'LPR-2026-0006',
@@ -269,6 +288,7 @@ class DatabaseSeeder extends Seeder
             'category_id' => $categories[0]->id,
             'title' => 'Lampu utama Lab BRAVE (D3) berkedip dan sebagian padam',
             'description' => 'Dua baris lampu LED di bagian depan ruang praktikum padam saat kelas berlangsung.',
+            'photo_path' => $this->ticketPhoto('tickets/lampu-lab.jpg'),
             'priority' => 'critical',
             'status' => 'in_progress',
             'technician_id' => $techUsers[1]->id,
@@ -285,6 +305,7 @@ class DatabaseSeeder extends Seeder
             'category_id' => $categories[2]->id,
             'title' => 'Akses poin Co-working Space Ko+Lab tidak memancarkan SSID',
             'description' => 'Lampu indikator access point mati dan mahasiswa tidak bisa konek internet di Ko+Lab.',
+            'photo_path' => $this->ticketPhoto('tickets/ap-kolab.jpg'),
             'priority' => 'high',
             'status' => 'open',
             'due_at' => now()->subHours(2), // Lewat SLA
@@ -298,6 +319,7 @@ class DatabaseSeeder extends Seeder
             'category_id' => $categories[4]->id,
             'title' => 'Kursi dosen di Lab ERP (B4) rodanya lepas satu',
             'description' => 'Kursi kerja di meja instruktur miring karena satu roda patah.',
+            'photo_path' => $this->ticketPhoto('tickets/kursi-rusak.jpg'),
             'priority' => 'low',
             'status' => 'open',
             'due_at' => now()->addHours(22),
@@ -311,6 +333,7 @@ class DatabaseSeeder extends Seeder
             'category_id' => $categories[2]->id,
             'title' => 'Proyektor Lab Sistem Operasi (A3) buram dan warna kekuningan',
             'description' => 'Teks kode program di layar proyektor sulit terbaca mahasiswa di baris belakang.',
+            'photo_path' => $this->ticketPhoto('tickets/proyektor-buram.jpg'),
             'priority' => 'medium',
             'status' => 'resolved',
             'technician_id' => $techUsers[2]->id,
@@ -319,7 +342,14 @@ class DatabaseSeeder extends Seeder
             'resolved_at' => now()->subHours(2),
         ]);
         TicketLog::create(['ticket_id' => $ticket9->id, 'user_id' => $dosen->id, 'status_from' => null, 'status_to' => 'open', 'note' => 'Laporan dikirim oleh dosen pengampu.']);
-        TicketLog::create(['ticket_id' => $ticket9->id, 'user_id' => $techUsers[2]->id, 'status_from' => 'open', 'status_to' => 'resolved', 'note' => 'Lensa proyektor dibersihkan dan fokus dikalibrasi ulang.']);
+        TicketLog::create([
+            'ticket_id' => $ticket9->id,
+            'user_id' => $techUsers[2]->id,
+            'status_from' => 'open',
+            'status_to' => 'resolved',
+            'note' => 'Lensa proyektor dibersihkan dan fokus dikalibrasi ulang.',
+            'evidence_path' => $this->ticketPhoto('tickets/evidence/bukti-proyektor.jpg'),
+        ]);
 
         $ticket10 = Ticket::create([
             'ticket_code' => 'LPR-2026-0010',
@@ -397,11 +427,15 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * Membuat file PNG avatar 256x256 berinisial di disk public.
+     * Gunakan file foto wajah jika sudah tersedia di disk public, atau buat fallback PNG berinisial.
      */
-    protected function generateAvatar(string $filename, string $initials, array $rgb): string
+    protected function ensureAvatar(string $filename, string $initials, array $rgb): string
     {
         $relativePath = "avatars/{$filename}";
+        if (Storage::disk('public')->exists($relativePath)) {
+            return $relativePath;
+        }
+
         Storage::disk('public')->makeDirectory('avatars');
         $fullPath = Storage::disk('public')->path($relativePath);
 
@@ -416,7 +450,6 @@ class DatabaseSeeder extends Seeder
         imagefill($img, 0, 0, $bg);
         imagefilledellipse($img, 200, 56, 150, 150, $accent);
 
-        // Render teks inisial skala besar di tengah gambar menggunakan built-in GD font
         $font = 5;
         $text = strtoupper(substr($initials, 0, 2));
         $charW = imagefontwidth($font);
@@ -435,10 +468,15 @@ class DatabaseSeeder extends Seeder
         $dstY = (int) (($size - $dstH) / 2);
         imagecopyresized($img, $tmp, $dstX, $dstY, 0, 0, $dstW, $dstH, $tmpW, $tmpH);
 
-        imagepng($img, $fullPath);
+        imagejpeg($img, $fullPath, 90);
         imagedestroy($tmp);
         imagedestroy($img);
 
         return $relativePath;
+    }
+
+    protected function ticketPhoto(string $relativePath): ?string
+    {
+        return Storage::disk('public')->exists($relativePath) ? $relativePath : null;
     }
 }
