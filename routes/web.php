@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return session('api_token')
         ? redirect()->route('dashboard')
-        : redirect()->route('login');
-});
+        : view('welcome');
+})->name('home');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
