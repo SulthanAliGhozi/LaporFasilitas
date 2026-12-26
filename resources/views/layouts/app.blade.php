@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <title>@yield('title', 'Dashboard') — LaporFasilitas</title>
     <script>
         (function () {
@@ -29,12 +30,12 @@
         <aside class="lf-sidebar-shell w-full lg:w-64 shrink-0 rounded-3xl text-white p-5 flex flex-col justify-between shadow-xl">
             <div class="relative z-10">
                 <div class="flex items-center gap-3 px-1">
-                    <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center font-bold text-sm tracking-tight shadow-inner">
-                        LF
+                    <div class="w-10 h-10 rounded-2xl bg-[#1a1a1d] ring-1 ring-white/25 p-1.5 flex items-center justify-center shadow-md shrink-0">
+                        <img src="{{ asset('images/icon.png') }}" alt="LaporFasilitas" class="w-full h-full object-contain">
                     </div>
                     <div>
                         <p class="font-bold text-base leading-tight tracking-tight">LaporFasilitas</p>
-                        <p class="text-[11px] text-white/75">Helpdesk Kampus</p>
+                        <p class="text-[11px] text-white/80">HelpDesk FIT</p>
                     </div>
                 </div>
 
