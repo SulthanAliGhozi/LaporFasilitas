@@ -71,14 +71,43 @@ class AuthController extends Controller
 
     public function updateProfile(Request $request): JsonResponse
     {
+        $user = $request->user();
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:25'],
             'unit_name' => ['nullable', 'string', 'max:120'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'current_password' => ['nullable', 'required_with:password', 'string'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $user = $request->user();
-        $user->update($validated);
+        if (! empty($validated['password'])) {
+            if (! Hash::check((string) ($validated['current_password'] ?? ''), $user->password)) {
+                return response()->json([
+                    'message' => 'Kata sandi saat ini tidak sesuai.',
+                    'errors' => [
+                        'current_password' => ['Kata sandi saat ini tidak sesuai.'],
+                    ],
+                ], 422);
+            }
+        }
+
+        $data = [
+            'name' => $validated['name'],
+            'phone' => $validated['phone'] ?? null,
+            'unit_name' => $validated['unit_name'] ?? null,
+        ];
+
+        if (! empty($validated['password'])) {
+            $data['password'] = Hash::make($validated['password']);
+        }
+
+        if ($request->hasFile('avatar')) {
+            $data['avatar_path'] = $request->file('avatar')->store('avatars', 'public');
+        }
+
+        $user->update($data);
 
         return response()->json([
             'message' => 'Profil berhasil diperbarui.',
