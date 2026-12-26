@@ -18,9 +18,13 @@
         <div class="mt-6 rounded-2xl border border-slate-200/80 dark:border-[#2e2e34] bg-white dark:bg-[#232327] overflow-hidden">
             {{-- Header Kartu Profil --}}
             <div class="px-6 py-5 border-b border-slate-100 dark:border-[#2e2e34] flex items-center gap-4 bg-slate-50/60 dark:bg-[#1a1a1d]/60">
-                <div class="w-12 h-12 rounded-2xl bg-[#b6252a] text-white flex items-center justify-center font-bold text-base shadow-sm">
-                    {{ $initials }}
-                </div>
+                @if (!empty($user['avatar_url']))
+                    <img src="{{ $user['avatar_url'] }}" alt="{{ $user['name'] ?? 'User' }}" class="w-12 h-12 rounded-2xl object-cover shadow-sm">
+                @else
+                    <div class="w-12 h-12 rounded-2xl bg-[#b6252a] text-white flex items-center justify-center font-bold text-base shadow-sm">
+                        {{ $initials }}
+                    </div>
+                @endif
                 <div>
                     <p class="text-base font-bold text-slate-900 dark:text-white">{{ $user['name'] ?? 'Pelapor' }}</p>
                     <p class="text-xs text-slate-500 dark:text-zinc-400">{{ $user['email'] ?? '' }}</p>

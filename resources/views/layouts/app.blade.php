@@ -211,9 +211,13 @@
                     </div>
 
                     <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-full bg-[#b6252a] text-white flex items-center justify-center text-xs font-bold">
-                            {{ $initials }}
-                        </div>
+                        @if (!empty($user['avatar_url']))
+                            <img src="{{ $user['avatar_url'] }}" alt="{{ $user['name'] ?? 'User' }}" class="w-9 h-9 rounded-full object-cover ring-2 ring-[#b6252a]/20">
+                        @else
+                            <div class="w-9 h-9 rounded-full bg-[#b6252a] text-white flex items-center justify-center text-xs font-bold">
+                                {{ $initials }}
+                            </div>
+                        @endif
                         <div class="hidden sm:block text-left">
                             <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-tight">{{ $user['name'] ?? 'Pelapor' }}</p>
                             <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ $user['unit_name'] ?? 'Civitas Kampus' }}</p>
