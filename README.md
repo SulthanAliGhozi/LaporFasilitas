@@ -19,9 +19,10 @@ Sistem helpdesk dan pelacakan perbaikan fasilitas kampus berbasis web untuk Gedu
 
 | Bagian | Teknologi | Port | Letak di Repositori |
 |---|---|---|---|
-| **Frontend Portal (Pelapor & Teknisi)** | Laravel 12 · Blade · Tailwind CSS · SPA | `8000` | Root (`/`) |
-| **Panel Admin** | Laravel 12 · Filament v5 · ApexCharts | `8000/admin` | `app/Filament/` |
-| **Backend REST API** | Laravel 12 · Sanctum · JSON API | `8001` | `backend/` |
+| **Frontend Portal (Pelapor)** | Laravel 13 · Blade · Tailwind CSS · SPA | `8000` | Root (`/`) |
+| **Panel Admin** | Laravel 13 · Filament v5 | `8000/admin` | `app/Filament/` |
+| **Panel Teknisi** | Laravel 13 · Filament v5 | `8000/teknisi` | `app/Filament/Technician/` |
+| **Backend REST API** | Laravel 13 · Sanctum · JSON API | `8001` | `backend/` |
 | **Basis Data** | PostgreSQL | `5432` | `backend/database/` |
 | **Message Broker & Consumer** | RabbitMQ · Node.js (`amqplib`) · Brevo | `5672` / `8002` | `notification-service/` & `docker-compose.yml` |
 | **Asisten AI** | OpenRouter API (dengan fallback lokal) | — | `backend/app/Services/OpenRouterService.php` |
@@ -33,8 +34,8 @@ Sistem helpdesk dan pelacakan perbaikan fasilitas kampus berbasis web untuk Gedu
 ## Cara Menjalankan
 
 ### Prasyarat
-- PHP `^8.3` dengan ekstensi `pdo_pgsql`, `pgsql`, `bcmath`, dan `sockets`
-- Composer `2.x` & Node.js `20+`
+- PHP `^8.4` dengan ekstensi `pdo_pgsql`, `pgsql`, `bcmath`, dan `sockets`
+- Composer `2.x` & Node.js `22+`
 - PostgreSQL aktif di `127.0.0.1:5432`
 - Docker (opsional, untuk menjalankan RabbitMQ lokal)
 
@@ -82,9 +83,9 @@ npm start
 
 | Peran | Email | Kata Sandi | Akses |
 |---|---|---|---|
-| **Admin** | `admin@laporfasilitas.test` | `password123` | `/admin` |
+| **Admin** | `admin@laporfasilitas.test` | `password123` | `/admin/login` |
 | **Pelapor** | `ghozi@laporfasilitas.test` | `password123` | `/login` |
-| **Teknisi** | `pak.hendra@laporfasilitas.test` | `password123` | `/login` |
+| **Teknisi** | `pak.hendra@laporfasilitas.test` | `password123` | `/teknisi/login` |
 
 ---
 
