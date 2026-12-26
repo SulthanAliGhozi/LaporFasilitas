@@ -11,9 +11,12 @@ class RabbitMqPublisher
 {
     public function publish(string $event, array $payload): bool
     {
-        if (! config('rabbitmq.enabled', true)) {
+        if (! config('rabbitmq.enabled', false)) {
             return false;
         }
+
+        $connection = null;
+        $channel = null;
 
         try {
             $connection = new AMQPStreamConnection(
@@ -45,8 +48,6 @@ class RabbitMqPublisher
             ]);
 
             $channel->basic_publish($message, '', $queue);
-            $channel->close();
-            $connection->close();
 
             return true;
         } catch (Throwable $e) {
@@ -56,6 +57,15 @@ class RabbitMqPublisher
             ]);
 
             return false;
+        } finally {
+            try {
+                $channel?->close();
+            } catch (Throwable) {
+            }
+            try {
+                $connection?->close();
+            } catch (Throwable) {
+            }
         }
     }
 }

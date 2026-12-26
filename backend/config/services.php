@@ -35,6 +35,13 @@ return [
         ],
     ],
 
+    'portal_url' => env('PORTAL_URL', 'http://127.0.0.1:8000'),
+
+    'email_logo_url' => env(
+        'EMAIL_LOGO_URL',
+        'https://raw.githubusercontent.com/SulthanAliGhozi/LaporFasilitas/main/public/images/logo-light.png'
+    ),
+
     'brevo' => [
         'api_key' => env('BREVO_API_KEY'),
         'sender_email' => env('BREVO_SENDER_EMAIL', 'noreply@laporfasilitas.test'),
