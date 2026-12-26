@@ -1,11 +1,11 @@
 <div style="padding: 0 0 1.25rem;">
     <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0 0.25rem;">
-        <div style="width: 2.5rem; height: 2.5rem; border-radius: 0.875rem; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.875rem; flex-shrink: 0;">
-            LF
+        <div style="width: 2.5rem; height: 2.5rem; border-radius: 0.875rem; background: #1a1a1d; border: 1px solid rgba(255, 255, 255, 0.25); padding: 0.375rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);">
+            <img src="{{ asset('images/icon.png') }}" alt="LaporFasilitas" style="width: 100%; height: 100%; object-fit: contain;">
         </div>
         <div>
             <p style="margin: 0; font-weight: 700; font-size: 1rem; color: #ffffff; line-height: 1.2;">LaporFasilitas</p>
-            <p style="margin: 0.125rem 0 0; font-size: 0.6875rem; color: rgba(255, 255, 255, 0.78);">Panel Admin</p>
+            <p style="margin: 0.125rem 0 0; font-size: 0.6875rem; color: rgba(255, 255, 255, 0.8);">HelpDesk FIT</p>
         </div>
     </div>
 

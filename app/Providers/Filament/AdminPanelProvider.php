@@ -35,6 +35,8 @@ class AdminPanelProvider extends PanelProvider
             ->spa()
             ->darkMode(true)
             ->brandName('LaporFasilitas')
+            ->brandLogo(fn () => view('filament.hooks.brand-logo'))
+            ->favicon(asset('favicon.png'))
             ->colors([
                 'primary' => Color::hex('#b6252a'),
                 'danger' => Color::hex('#ed1e28'),
@@ -61,10 +63,6 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn () => view('filament.hooks.topbar-bell'),
-            )
-            ->renderHook(
-                PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
-                fn () => view('filament.hooks.auth-login-badge'),
             )
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
