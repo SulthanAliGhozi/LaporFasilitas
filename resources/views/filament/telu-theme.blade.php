@@ -301,4 +301,46 @@
     html.dark .lf-btn-outline { background: #232327; border: 1px solid #383840; color: #e4e4e7; }
     html.dark .lf-search-input { background-color: #232327; color: #f4f4f5; border-color: #2e2e34; }
     html.dark .lf-dropdown { background: #232327; border: 1px solid #2e2e34; }
+
+    /* Custom Login Page Filament (/admin/login) */
+    .fi-simple-layout {
+        background:
+            radial-gradient(circle at 12% 18%, rgba(182, 37, 42, 0.16), transparent 42%),
+            radial-gradient(circle at 88% 82%, rgba(237, 30, 40, 0.12), transparent 40%),
+            linear-gradient(155deg, #f8f5f5 0%, #f1f5f9 100%) !important;
+        min-height: 100vh !important;
+    }
+
+    html.dark .fi-simple-layout {
+        background:
+            radial-gradient(circle at 12% 18%, rgba(182, 37, 42, 0.24), transparent 44%),
+            radial-gradient(circle at 88% 82%, rgba(237, 30, 40, 0.14), transparent 42%),
+            #121214 !important;
+    }
+
+    .fi-simple-main {
+        border-radius: 1.75rem !important;
+        border: 1px solid rgba(226, 232, 240, 0.9) !important;
+        box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.14) !important;
+        padding: 2.25rem !important;
+        background: rgba(255, 255, 255, 0.94) !important;
+        backdrop-filter: blur(14px);
+    }
+
+    html.dark .fi-simple-main {
+        background: rgba(26, 26, 29, 0.95) !important;
+        border-color: #2e2e34 !important;
+        box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.55) !important;
+    }
+
+    .fi-simple-header-heading {
+        font-weight: 800 !important;
+        letter-spacing: -0.02em;
+    }
+
+    .fi-simple-main .fi-btn-primary {
+        border-radius: 0.9rem !important;
+        background: linear-gradient(135deg, #b6252a 0%, #991f23 100%) !important;
+        box-shadow: 0 10px 22px -8px rgba(182, 37, 42, 0.55) !important;
+    }
 </style>
