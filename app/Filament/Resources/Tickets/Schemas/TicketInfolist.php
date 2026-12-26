@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Tickets\Schemas;
 
 use App\Models\Ticket;
 use Filament\Infolists\Components\ImageEntry;
+use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -111,6 +112,49 @@ class TicketInfolist
                             ->label('Waktu Selesai')
                             ->dateTime('d M Y, H:i')
                             ->placeholder('Belum selesai'),
+                    ]),
+
+                Section::make('Riwayat Penanganan & Bukti Perbaikan')
+                    ->icon(Heroicon::OutlinedClipboardDocumentList)
+                    ->schema([
+                        RepeatableEntry::make('logs')
+                            ->label('')
+                            ->columns(3)
+                            ->schema([
+                                TextEntry::make('user.name')
+                                    ->label('Oleh')
+                                    ->weight('bold')
+                                    ->placeholder('Sistem'),
+                                TextEntry::make('status_to')
+                                    ->label('Status')
+                                    ->badge()
+                                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                                        'open' => 'Tiket Masuk',
+                                        'in_progress' => 'Ditangani',
+                                        'resolved' => 'Selesai',
+                                        'rejected' => 'Ditolak',
+                                        default => $state ?? '-',
+                                    })
+                                    ->color(fn (?string $state): string => match ($state) {
+                                        'open' => 'warning',
+                                        'in_progress' => 'info',
+                                        'resolved' => 'success',
+                                        'rejected' => 'danger',
+                                        default => 'gray',
+                                    }),
+                                TextEntry::make('created_at')
+                                    ->label('Waktu')
+                                    ->dateTime('d M Y, H:i'),
+                                TextEntry::make('note')
+                                    ->label('Catatan')
+                                    ->columnSpanFull(),
+                                ImageEntry::make('evidence_path')
+                                    ->label('Foto Bukti Penanganan')
+                                    ->disk('public')
+                                    ->imageHeight(180)
+                                    ->visible(fn ($state): bool => filled($state))
+                                    ->columnSpanFull(),
+                            ]),
                     ]),
             ]);
     }

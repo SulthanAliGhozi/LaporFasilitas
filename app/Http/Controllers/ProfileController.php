@@ -37,9 +37,29 @@ class ProfileController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:25'],
             'unit_name' => ['nullable', 'string', 'max:120'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'current_password' => ['nullable', 'required_with:password', 'string'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $response = $this->api->put('/api/auth/profile', $validated);
+        $payload = [
+            'name' => $validated['name'],
+            'phone' => $validated['phone'] ?? '',
+            'unit_name' => $validated['unit_name'] ?? '',
+        ];
+
+        if (! empty($validated['password'])) {
+            $payload['current_password'] = $validated['current_password'] ?? '';
+            $payload['password'] = $validated['password'];
+            $payload['password_confirmation'] = $request->input('password_confirmation', '');
+        }
+
+        $response = $this->api->postWithFile(
+            '/api/auth/profile',
+            $payload,
+            'avatar',
+            $request->file('avatar')
+        );
 
         if ($response->status() === 401) {
             session()->forget(['api_token', 'api_user']);
@@ -48,7 +68,9 @@ class ProfileController extends Controller
         }
 
         if ($response->failed()) {
-            return back()->withInput()->withErrors($response->json('errors') ?? ['name' => ['Gagal memperbarui profil.']]);
+            return back()
+                ->withInput($request->except(['avatar', 'current_password', 'password', 'password_confirmation']))
+                ->withErrors($response->json('errors') ?? ['name' => [$response->json('message') ?? 'Gagal memperbarui profil.']]);
         }
 
         session(['api_user' => $response->json('user')]);
